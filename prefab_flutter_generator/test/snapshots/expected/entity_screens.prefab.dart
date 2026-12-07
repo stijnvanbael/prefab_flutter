@@ -330,6 +330,11 @@ class OrderDetailScreen extends ConsumerWidget {
               Text(order.number?.toString() ?? '—'),
             ),
             ListTile(
+              title: const Text('Order Line'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/orders/$id/lines'),
+            ),
+            ListTile(
               title: const Text('Live'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/orders/$id/live'),

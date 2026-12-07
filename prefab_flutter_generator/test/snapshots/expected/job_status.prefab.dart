@@ -769,6 +769,11 @@ class SourceDetailScreen extends ConsumerWidget {
               'Name',
               Text(source.name.toString()),
             ),
+            ListTile(
+              title: const Text('Upload'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/sources/$id/uploads'),
+            ),
           ],
         ),
         loading: () => prefabTheme.loadingBuilder(context),

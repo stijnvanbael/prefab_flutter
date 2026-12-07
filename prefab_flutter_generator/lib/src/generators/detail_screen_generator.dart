@@ -65,8 +65,9 @@ class DetailScreenArtifact extends Artifact {
   /// Orders in use: 10 job status.
   final beforeFields = ExtensionPoint('detailScreen.beforeFields');
 
-  /// Tiles after the field tiles (indent 12): links to hand-written child
-  /// screens. Orders in use: 10 entity screens.
+  /// Tiles after the field tiles (indent 12): links to the lists of nested
+  /// child entities and to hand-written child screens. Orders in use: 5
+  /// nested resources, 10 entity screens.
   final afterFields = ExtensionPoint('detailScreen.afterFields');
 
   static Iterable<Artifact> create(EntityContext entity) =>

@@ -40,7 +40,10 @@ entities and an in-memory mock backend, so no server is needed.
 - `lib/actions.dart`: hand-written `@EntityAction`s on list and detail screens.
 - `lib/reply.dart`: a `Reply` nested one level deeper (`@Parent(Review)`),
   served under `/products/:productId/reviews/:reviewId/replies`; its list and
-  detail screens show breadcrumbs back to the review and product.
+  detail screens show breadcrumbs back to the review and product. The
+  generated detail screen of a `Review` links to its replies with a **Reply**
+  tile, although `Reply` is declared in another file (PF-35,
+  `test/child_list_link_test.dart`).
 - `openapi/suppliers.json` and `lib/suppliers/` (PF-75): a small OpenAPI document and the models
   `dart run prefab_flutter_generator:scaffold openapi/suppliers.json --out lib/suppliers` wrote
   from it, unchanged: a `Supplier` (validators from `minLength`, `format: email`, a create-only

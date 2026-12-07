@@ -12,6 +12,7 @@ import '../core/library_emitter.dart';
 import '../features/actions/action_scanner.dart';
 import '../features/entity_screens/child_screen.dart';
 import '../features/features.dart';
+import '../features/nested_resources/child_entity.dart';
 import '../generators/prefab_generator.dart';
 
 /// A source library with `@Entity` classes: its element and its path relative
@@ -61,6 +62,7 @@ PromotedFile promoteArtifact(
   String? to,
   List<ActionDeclaration> actions = const [],
   List<ChildScreen> childScreens = const [],
+  List<ChildEntity> childEntities = const [],
   String? packageName,
 }) {
   final emitter = LibraryEmitter(
@@ -78,6 +80,10 @@ PromotedFile promoteArtifact(
       fileName,
       actions: [for (final a in actions) a.uri == self ? a.inSameLibrary() : a],
       childScreens: childScreens,
+      childEntities: [
+        for (final c in childEntities)
+          if (c.libraryUri != self) c,
+      ],
     );
     final artifacts = emitter.emitArtifacts(entities);
     known.addAll(artifacts.keys);
@@ -95,10 +101,15 @@ PromotedFile promoteArtifact(
 /// The `@EntityAction` functions and `@EntityScreen` classes in the Dart
 /// [files] of a package (path relative to the package root, content), with
 /// the `package:` uris generated code imports them by.
-({List<ActionDeclaration> actions, List<ChildScreen> childScreens})
+({
+  List<ActionDeclaration> actions,
+  List<ChildScreen> childScreens,
+  List<ChildEntity> childEntities
+})
 scanPackageContributions(String packageName, Map<String, String> files) {
   final actions = <ActionDeclaration>[];
   final screens = <ChildScreen>[];
+  final children = <ChildEntity>[];
   final paths = files.keys.toList()..sort();
   for (final path in paths) {
     if (!path.startsWith('lib/') ||
@@ -115,13 +126,16 @@ scanPackageContributions(String packageName, Map<String, String> files) {
       if (source.contains('EntityScreen')) {
         screens.addAll(scanChildScreens(source, uri));
       }
+      if (source.contains('Parent')) {
+        children.addAll(scanChildEntities(source, uri));
+      }
     } on ActionException catch (e) {
       throw PromoteException(e.message);
     } on ChildScreenException catch (e) {
       throw PromoteException(e.message);
     }
   }
-  return (actions: actions, childScreens: screens);
+  return (actions: actions, childScreens: screens, childEntities: children);
 }
 
 PromotedFile _render(

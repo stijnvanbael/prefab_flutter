@@ -51,6 +51,7 @@ Future<void> main(List<String> args) async {
       to: to,
       actions: found.actions,
       childScreens: found.childScreens,
+      childEntities: found.childEntities,
       packageName: packageName,
     );
     final out = File(p.join(root, file.path));

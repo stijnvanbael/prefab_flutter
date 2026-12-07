@@ -5,6 +5,7 @@ import 'package:source_gen/source_gen.dart';
 import '../features/actions/action_scanner.dart';
 import '../manifest/entity_manifest.dart';
 import '../features/entity_screens/child_screen.dart';
+import '../features/nested_resources/child_entity.dart';
 import '../manifest/entity_paths.dart';
 import 'artifact.dart';
 
@@ -21,6 +22,7 @@ class EntityContext {
     required this.libraryManifests,
     this.actions = const [],
     this.childScreens = const [],
+    this.childEntities = const [],
   });
 
   final EntityManifest manifest;
@@ -42,6 +44,11 @@ class EntityContext {
   /// in the package.
   final List<ChildScreen> childScreens;
 
+  /// The `@Entity` classes with a `@Parent` field that names this entity and
+  /// are declared in other source files (the children in this file are in
+  /// [libraryManifests]).
+  final List<ChildEntity> childEntities;
+
   /// The class names of the `@Entity` classes of [library].
   static Set<String> entityNames(LibraryReader library) => {
         for (final a in library.annotatedWith(_entityChecker))
@@ -52,7 +59,8 @@ class EntityContext {
   static List<EntityContext> readAll(
       LibraryReader library, String sourceFileName,
       {List<ActionDeclaration> actions = const [],
-      List<ChildScreen> childScreens = const []}) {
+      List<ChildScreen> childScreens = const [],
+      List<ChildEntity> childEntities = const []}) {
     final annotated = library.annotatedWith(_entityChecker).toList();
     final classes = <(ClassElement, ConstantReader)>[];
     for (final a in annotated) {
@@ -85,6 +93,10 @@ class EntityContext {
           childScreens: [
             for (final s in childScreens)
               if (s.entity == manifests[i].entityName) s,
+          ],
+          childEntities: [
+            for (final c in childEntities)
+              if (c.parent == manifests[i].entityName) c,
           ],
         ),
     ];
