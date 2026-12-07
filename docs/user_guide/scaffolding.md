@@ -29,6 +29,7 @@ app needs `json_annotation` and, as a dev dependency, `json_serializable`
 | `--only <names>` | Only these entities (comma separated class names, path segments or collection paths) and their parents |
 | `--dry-run` | Print the files that would be written, write nothing |
 | `--force` | Overwrite files that exist (your edits are lost) |
+| `--check` | Write nothing: report where the models in `--out` differ from the document ([below](#checking-for-drift)) |
 
 The command prints a `note:` for everything it skipped or could not derive
 (see below). Existing files are reported as `kept`.
@@ -81,6 +82,45 @@ A path the command cannot map to an entity (a path with parameters but no
 parent collection, two paths that produce the same class name, a collection
 without any schema) is skipped, with a note.
 
+## Checking for drift
+
+The backend keeps changing after the models are scaffolded. `--check` compares
+the annotated models in `--out` with the document and lists the differences,
+without writing a file. Run it in CI, or after the backend changed:
+
+```bash
+dart run prefab_flutter_generator:scaffold http://localhost:8080/v3/api-docs --out lib/models --check
+```
+
+```text
+Product
+  - property sku (String?) is in the document, but not in the model
+  - price: the document says double, the model says String
+  - the model has @Delete, but the document has no delete (DELETE on the item path)
+  - operation discount, parameters ProductDiscountParameters: property reason (String?) is in the document, but not in the model
+Review: is in the document (/products/{productId}/reviews) but has no model
+4 differences between the models and the document.
+```
+
+The exit code is `0` when the models match and `1` when they differ (`64` for
+wrong arguments), so a CI step fails on drift. The document is the reference.
+The check reports:
+
+| Difference | Example |
+|---|---|
+| An entity on one side only | A path with no model, or a model (`@Entity`) that is not in the document. Entities are matched by class name, then by path, so a renamed class is found. With `--only`, models outside the selection are not reported |
+| Entity | `@Entity(path:)` and `paged:`, the `@Parent`, `@Create`, `@Update`, `@Delete` and `@Streaming` that the document does or does not support |
+| Fields | A property that is not a field of the model, a field that is not a property, a different type, a nullable property whose field is not nullable (or the other way round). Fields are matched by their JSON name (`@JsonKey(name:)` or `fieldRename:`), and a field with `includeFromJson: false` and `includeToJson: false` is ignored |
+| Operations | A named operation (`@Update(path:)`) that is missing on one side |
+| Parameters | The fields of the parameters class of a named operation, compared like the fields of an entity; a request body without a parameters class, or the other way round |
+
+What is yours to change is not drift: labels, widgets, validators, `searchable`,
+the `on:` places, `readOnly`, and the names of your own classes and enums. The
+type of an `object` or `array` property, and of an enum, may be your own class
+or enum; a `num` field matches `int` and `double`. The check reads the model
+files as source (`.g.dart` and `.prefab.dart` files are skipped) and does not
+need `build_runner`.
+
 ## Example
 
 `prefab_flutter_example/openapi/suppliers.json` is a small document in the style
@@ -94,4 +134,6 @@ dart run prefab_flutter_generator:scaffold openapi/suppliers.json --out lib/supp
 
 A test (`test/scaffold_test.dart`) checks that the committed files are the
 command's output and drives the generated screens of the `Supplier` entity, its
-nested `Contact` entity and its `block` operation.
+nested `Contact` entity and its `block` operation. A second test
+(`test/scaffold_check_test.dart`) runs `--check` on them: they match the document,
+and a copy of the document with a new property and without `DELETE` is reported.

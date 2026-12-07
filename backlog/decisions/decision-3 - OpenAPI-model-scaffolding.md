@@ -75,5 +75,9 @@ of `@Field()`.
   what the table lists; the table is still unverified against a real document
   (PF-78), and fields of type object and array are kept without `@Field`
   (PF-79).
+- PF-76 implements the `--check` mode (`scaffold <document> --out <models>
+  --check`): it reads the models as syntax, compares entities, fields,
+  operations and parameters with what the document derives, writes nothing and
+  exits with 1 on drift.
 - Acceptance criterion #2 of PF-58 (prototype against a real service) is not
   met; PF-78 covers it.

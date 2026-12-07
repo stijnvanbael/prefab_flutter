@@ -51,6 +51,8 @@ entities and an in-memory mock backend, so no server is needed.
   operation with parameters, `payment_terms_days` as `@JsonKey`) and a nested `Contact`.
   `test/scaffold_test.dart` checks that the files are the command's output and drives
   the generated screens at `/suppliers` and `/suppliers/1/contacts`.
+  `test/scaffold_check_test.dart` (PF-76) runs `scaffold ... --check` on them: no drift against
+  the document, and a copy of it with a new property and no `DELETE` is reported.
 - `lib/mock_backend.dart`: a Dio `HttpClientAdapter` implementing the REST
   contract of the generated clients in memory. `main.dart` installs it through
   `prefabDioProvider`; replace it with a real `Dio` to talk to a server. It

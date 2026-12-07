@@ -1,6 +1,9 @@
 import 'dart:io' as io;
 
 import 'scaffold.dart';
+// Loaded only by --check: it needs the analyzer, which the other options do
+// not (the command starts faster without it).
+import 'check.dart' deferred as check;
 
 const _usage = '''
 Writes annotated Dart models (@Entity, @Field, @Create, ...) from an OpenAPI
@@ -15,6 +18,9 @@ Usage: dart run prefab_flutter_generator:scaffold <file-or-url> [options]
   --only <names>  Only these entities (comma separated class names or path
                   segments), and their parents
   --dry-run       Print what would be written, write nothing
+  --check         Write nothing; compare the models in --out with the document
+                  and list the entities, fields, operations and parameters
+                  that differ. Exit code 1 when they differ
   --force         Overwrite files that exist
   -h, --help      Show this help
 
@@ -34,6 +40,7 @@ Future<int> runScaffoldCommand(
   var only = <String>{};
   var dryRun = false;
   var force = false;
+  var checkOnly = false;
   for (var i = 0; i < args.length; i++) {
     final a = args[i];
     if (a == '--help' || a == '-h') {
@@ -43,6 +50,8 @@ Future<int> runScaffoldCommand(
       dryRun = true;
     } else if (a == '--force') {
       force = true;
+    } else if (a == '--check') {
+      checkOnly = true;
     } else if ((a == '--out' || a == '--only') && i + 1 < args.length) {
       final value = args[++i];
       if (a == '--out') {
@@ -65,11 +74,26 @@ Future<int> runScaffoldCommand(
     stderr.writeln(_usage);
     return 64;
   }
+  if (checkOnly && (force || dryRun)) {
+    stderr.writeln('--check writes nothing: do not combine it with --force '
+        'or --dry-run.');
+    return 64;
+  }
   try {
     final scaffold = scaffoldModels(
       await readOpenApiDocument(source),
       only: only,
     );
+    if (checkOnly) {
+      await check.loadLibrary();
+      final report = check.checkDrift(
+        scaffold.result,
+        check.readModelSources(out),
+        complete: only.isEmpty,
+      );
+      stdout.writeln(report.format());
+      return report.hasDrift ? 1 : 0;
+    }
     for (final note in scaffold.result.notes) {
       stderr.writeln('note: $note');
     }
