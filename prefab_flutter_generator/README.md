@@ -58,7 +58,7 @@ This produces `product.prefab.dart` alongside `product.dart`.
 | Command | Purpose |
 |---|---|
 | `dart run prefab_flutter_generator:promote <Name>` | Writes the generated code of one artifact to a file you own and marks it `@Promoted()` ([Promoting](https://github.com/stijnvanbael/prefab_flutter/blob/main/docs/user_guide/promoting.md)) |
-| `dart run prefab_flutter_generator:scaffold <file-or-url>` | Writes annotated models once from an OpenAPI 3 document ([Scaffolding](https://github.com/stijnvanbael/prefab_flutter/blob/main/docs/user_guide/scaffolding.md)) |
+| `dart run prefab_flutter_generator:scaffold <file-or-url>` | Writes annotated models once from an OpenAPI 3 document, or with `--check` reports where they differ from it ([Scaffolding](https://github.com/stijnvanbael/prefab_flutter/blob/main/docs/user_guide/scaffolding.md)) |
 
 ## Running tests
 

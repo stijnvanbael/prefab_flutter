@@ -60,6 +60,7 @@ prefab_flutter_generator/
     render.dart                     #   renderModels: entities -> formatted Dart files
     scaffold.dart                   #   scaffoldModels, readOpenApiDocument, writeScaffold
     command.dart                    #   runScaffoldCommand: the arguments of bin/scaffold.dart
+    check.dart                      #   checkDrift (--check, PF-76): models read as syntax, compared with the derived entities; loaded lazily
   test/                             # one test file per generator, plus feature tests
 ```
 
