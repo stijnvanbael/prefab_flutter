@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:prefab_flutter_generator/src/manifest/entity_manifest.dart';
+import 'package:prefab_flutter_generator/src/scaffold/command.dart';
 import 'package:prefab_flutter_generator/src/scaffold/names.dart';
 import 'package:prefab_flutter_generator/src/scaffold/scaffold.dart';
 import 'package:test/test.dart';
@@ -711,8 +712,12 @@ components:
     setUp(() => dir = Directory.systemTemp.createTempSync('scaffold_cmd'));
     tearDown(() => dir.deleteSync(recursive: true));
 
-    Future<ProcessResult> run(List<String> args) =>
-        Process.run(Platform.resolvedExecutable, ['run', 'bin/scaffold.dart', ...args]);
+    Future<({int code, String out, String err})> run(List<String> args) async {
+      final out = StringBuffer();
+      final err = StringBuffer();
+      final code = await runScaffoldCommand(args, output: out, errors: err);
+      return (code: code, out: '$out', err: '$err');
+    }
 
     test('writes the models, then keeps them; --dry-run writes nothing', () async {
       final doc = File(p.join(dir.path, 'api.json'))
@@ -720,25 +725,32 @@ components:
       final out = p.join(dir.path, 'models');
 
       final dry = await run([doc.path, '--out', out, '--dry-run']);
-      expect(dry.exitCode, 0, reason: '${dry.stderr}');
-      expect(dry.stdout, contains('would write $out/product.dart'));
+      expect(dry.code, 0, reason: dry.err);
+      expect(dry.out, contains('would write $out/product.dart'));
       expect(Directory(out).existsSync(), isFalse);
 
       final first = await run([doc.path, '--out', out]);
-      expect(first.exitCode, 0, reason: '${first.stderr}');
-      expect(first.stdout, contains('wrote ${p.join(out, 'product.dart')}'));
+      expect(first.code, 0, reason: first.err);
+      expect(first.out, contains('wrote ${p.join(out, 'product.dart')}'));
       expect(File(p.join(out, 'product.dart')).existsSync(), isTrue);
 
       final second = await run([doc.path, '--out=$out']);
-      expect(second.stdout, contains('kept ${p.join(out, 'product.dart')}'));
+      expect(second.out, contains('kept ${p.join(out, 'product.dart')}'));
     });
 
     test('a missing file and an unknown option fail with a message', () async {
       final missing = await run([p.join(dir.path, 'nope.json')]);
-      expect(missing.exitCode, 1);
-      expect(missing.stderr, contains('File not found'));
-      final unknown = await run(['x.json', '--bogus']);
-      expect(unknown.exitCode, 64);
+      expect(missing.code, 1);
+      expect(missing.err, contains('File not found'));
+      expect((await run(['x.json', '--bogus'])).code, 64);
+      expect((await run([])).code, 64);
     });
+
+    test('the executable runs', () async {
+      final result = await Process.run(
+          Platform.resolvedExecutable, ['run', 'bin/scaffold.dart', '--help']);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      expect(result.stdout, contains('Usage: dart run prefab_flutter_generator:scaffold'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
   });
 }

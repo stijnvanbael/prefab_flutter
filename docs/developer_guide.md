@@ -59,6 +59,7 @@ prefab_flutter_generator/
     derive.dart                     #   deriveModels: paths -> entities, fields, validators
     render.dart                     #   renderModels: entities -> formatted Dart files
     scaffold.dart                   #   scaffoldModels, readOpenApiDocument, writeScaffold
+    command.dart                    #   runScaffoldCommand: the arguments of bin/scaffold.dart
   test/                             # one test file per generator, plus feature tests
 ```
 
