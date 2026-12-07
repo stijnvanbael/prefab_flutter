@@ -41,6 +41,13 @@ entities and an in-memory mock backend, so no server is needed.
 - `lib/reply.dart`: a `Reply` nested one level deeper (`@Parent(Review)`),
   served under `/products/:productId/reviews/:reviewId/replies`; its list and
   detail screens show breadcrumbs back to the review and product.
+- `openapi/suppliers.json` and `lib/suppliers/` (PF-75): a small OpenAPI document and the models
+  `dart run prefab_flutter_generator:scaffold openapi/suppliers.json --out lib/suppliers` wrote
+  from it, unchanged: a `Supplier` (validators from `minLength`, `format: email`, a create-only
+  VAT number, a server-set `createdAt`, an enum with JSON values such as `ON_HOLD`, a `block`
+  operation with parameters, `payment_terms_days` as `@JsonKey`) and a nested `Contact`.
+  `test/scaffold_test.dart` checks that the files are the command's output and drives
+  the generated screens at `/suppliers` and `/suppliers/1/contacts`.
 - `lib/mock_backend.dart`: a Dio `HttpClientAdapter` implementing the REST
   contract of the generated clients in memory. `main.dart` installs it through
   `prefabDioProvider`; replace it with a real `Dio` to talk to a server. It

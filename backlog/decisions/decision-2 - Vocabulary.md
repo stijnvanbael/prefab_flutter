@@ -47,6 +47,7 @@ list or extend it in this record first.
 | **Action** | A hand-written function started from a generated screen. | `@EntityAction` |
 | **Field widget** | The input a form uses for a field. | `FieldWidget`, `FormOptions.widget` |
 | **Builder** | A hand-written widget constructor or function that replaces a generated widget. | `FormOptions.builder`, `Field.displayBuilder`, `PrefabTheme` builders |
+| **Scaffold** | To write annotated entity classes once from an OpenAPI document. The developer owns the files afterwards and the command never overwrites them. | `dart run prefab_flutter_generator:scaffold` |
 | **Validator** | A rule a form checks before it saves. | `Validator` |
 | **Artifact** | One generated top-level declaration (a screen, provider, API client or route). | The name passed to `@Promoted` and `promote` |
 | **Promote** | Take over one artifact as hand-written code; the generator stops generating it. | `@Promoted`, `dart run prefab_flutter_generator:promote` |

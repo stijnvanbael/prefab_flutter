@@ -43,6 +43,31 @@ class MockBackendAdapter implements HttpClientAdapter {
     'products/2/reviews/10/replies': [
       {'id': 20, 'reviewId': 10, 'text': 'Agreed'},
     ],
+    // Suppliers and their contacts (PF-75): the models were scaffolded from
+    // openapi/suppliers.json, so the JSON uses its names (`ON_HOLD`,
+    // `payment_terms_days`).
+    'suppliers': [
+      {
+        'id': 1,
+        'version': 0,
+        'name': 'Acme Tools',
+        'email': 'sales@acme.example',
+        'status': 'ACTIVE',
+        'rating': 4,
+        'payment_terms_days': 30,
+        'createdAt': '2024-02-10T08:00:00.000',
+      },
+      {
+        'id': 2,
+        'version': 0,
+        'name': 'Globex Parts',
+        'status': 'ON_HOLD',
+        'createdAt': '2024-03-05T08:00:00.000',
+      },
+    ],
+    'suppliers/1/contacts': [
+      {'id': 30, 'supplierId': 1, 'name': 'Wile Coyote', 'phone': '+32 11 22 33'},
+    ],
     // Reports are jobs (PF-57): the server works on them for a while.
     'reports': [
       {'id': 1, 'title': 'Weekly summary', 'status': 'done'},
@@ -117,17 +142,26 @@ class MockBackendAdapter implements HttpClientAdapter {
 
     // Resolve to a table key and optional id. Paths alternate collection and
     // id segments: /products/1/reviews/2/replies/3.
-    const collections = {'products', 'reviews', 'replies', 'reports'};
+    const collections = {
+      'products',
+      'reviews',
+      'replies',
+      'reports',
+      'suppliers',
+      'contacts',
+    };
     // Named operations (PF-54): POST /products/{id}/{operation}.
     if (parts.length == 3 &&
-        (parts[0] == 'products' || parts[0] == 'reports') &&
+        (parts[0] == 'products' ||
+            parts[0] == 'reports' ||
+            parts[0] == 'suppliers') &&
         !collections.contains(parts[2])) {
       return _operation(parts[0], parts[1], parts[2], body);
     }
     if (parts.isEmpty ||
         [for (var i = 0; i < parts.length; i += 2) parts[i]]
             .any((c) => !collections.contains(c)) ||
-        (parts[0] != 'products' && parts[0] != 'reports')) {
+        !const {'products', 'reports', 'suppliers'}.contains(parts[0])) {
       return _json(404, {'error': 'not found'});
     }
     final isItem = parts.length.isEven;
@@ -164,13 +198,20 @@ class MockBackendAdapter implements HttpClientAdapter {
           row['createdAt'] = DateTime.now().toIso8601String();
         }
         if (table == 'products') row['version'] = 0;
+        if (table == 'suppliers') {
+          row
+            ..['version'] = 0
+            ..['createdAt'] = DateTime.now().toIso8601String();
+        }
         // A created report starts a job.
         if (table == 'reports') row['status'] = 'running';
         // The parent id field of the created row, named after the parent.
         if (parts.length >= 3) {
-          final parentField = parts[parts.length - 3] == 'products'
-              ? 'productId'
-              : 'reviewId';
+          final parentField = switch (parts[parts.length - 3]) {
+            'products' => 'productId',
+            'suppliers' => 'supplierId',
+            _ => 'reviewId',
+          };
           row[parentField] = int.parse(parts[parts.length - 2]);
         }
         rows.add(row);
@@ -208,6 +249,7 @@ class MockBackendAdapter implements HttpClientAdapter {
     return _json(405, {});
   }
 
+  /// `POST /suppliers/{id}/block` blocks a supplier;
   /// `POST /products/{id}/discontinue` takes the product out of stock;
   /// `POST /products/{id}/discount` (body `{percent, reason}`) lowers the
   /// price, up to 90 percent; `POST /reports/{id}/regenerate` starts the
@@ -223,6 +265,12 @@ class MockBackendAdapter implements HttpClientAdapter {
         ..['status'] = 'running'
         ..remove('error');
       _jobReads.remove(row['id']);
+      return _json(200, row);
+    }
+    if (collection == 'suppliers') {
+      // `block` (body `{reason}`) blocks the supplier.
+      if (operation != 'block') return _json(404, {});
+      row['status'] = 'BLOCKED';
       return _json(200, row);
     }
     switch (operation) {

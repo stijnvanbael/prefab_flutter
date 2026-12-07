@@ -1,0 +1,97 @@
+[← User guide](../user_guide.md)
+
+# Scaffolding models from an OpenAPI document
+
+If your backend publishes an OpenAPI 3 document (a Prefab service does, through
+SpringDoc at `/v3/api-docs`), you do not have to write the annotated models
+from scratch. The `scaffold` command reads the document and writes the Dart
+models **once**, with `@Entity`, `@Field`, `@Id`, `@Parent`, `@Create`,
+`@Update`, `@Delete` and validators already filled in
+([decision-3](../../backlog/decisions/decision-3%20-%20OpenAPI-model-scaffolding.md)).
+From then on the files are yours: edit labels, widgets and validators freely.
+The command is not a build step and never overwrites a file that exists.
+
+```bash
+dart run prefab_flutter_generator:scaffold http://localhost:8080/v3/api-docs
+dart run prefab_flutter_generator:scaffold openapi.yaml --out lib/models --only Product,Order
+dart run build_runner build
+```
+
+Run it in the root of your package. The scaffolded models use
+`json_serializable` (`@JsonSerializable()`, `part '<name>.g.dart'`), so your
+app needs `json_annotation` and, as a dev dependency, `json_serializable`
+(see the [quick start](../../README.md#quick-start)).
+
+| Option | Meaning |
+|---|---|
+| `<file-or-url>` | The document, JSON or YAML, a file or an `http(s)` URL. OpenAPI 3 only (not Swagger 2); only local `$ref`s are followed |
+| `--out <dir>` | Where to write the models (default `lib/models`) |
+| `--only <names>` | Only these entities (comma separated class names, path segments or collection paths) and their parents |
+| `--dry-run` | Print the files that would be written, write nothing |
+| `--force` | Overwrite files that exist (your edits are lost) |
+
+The command prints a `note:` for everything it skipped or could not derive
+(see below). Existing files are reported as `kept`.
+
+## What is derived
+
+An **entity** is a collection path with its item path: `/products` and
+`/products/{id}`. The class is named after the schema of the item response
+(`Product`), or after the singular of the path segment when the schema has no
+name.
+
+| Written | From the document |
+|---|---|
+| `@Entity(path:)` | The last segment of the collection path, only when it differs from the default (the kebab-case plural of the class name) |
+| `@Entity(paged: false)` | A list that answers a plain array. A page object (`content`, as Spring's `PagedModel`) is the default |
+| `@Create`, `@Update`, `@Delete` | `POST` on the collection, `PUT` or `PATCH` on the item, `DELETE` on the item |
+| `@Update(path:, parameters:)` | A `POST`, `PUT` or `PATCH` on `/{collection}/{id}/<name>`. A request body with properties becomes a parameters class `<Entity><Name>Parameters` in the same file (a `PUT`/`PATCH` operation also needs `PrefabBackend.operationMethod`; the command notes it) |
+| `@Streaming` | A `GET /{collection}/stream` that answers `text/event-stream` |
+| `@Id` | The `{id}` path parameter: a property of that name gets `@Id()` (a property called `id` needs none). The Dart type (`int` or `String`) comes from the parameter |
+| `@Version` | An integer property named `version` |
+| `@Parent(Entity)` | A nested path (`/posts/{postId}/comments`) whose parent has an item path. The field is named after the path parameter |
+| `@Field` and the Dart type | Each property: `integer` is `int`, `number` is `double`, `boolean` is `bool`, `string` with `format: date` or `date-time` is `DateTime`, other strings are `String`. `$ref`, `allOf` and the nullable spellings of OpenAPI 3.0 (`nullable`) and 3.1 (`type: [x, 'null']`) are resolved |
+| Optional or required | A property in `required` is a `required` constructor parameter with a non-null type, every other one is nullable |
+| `@Field(readOnly: true)` | `readOnly: true`, or a property that is in none of the request bodies (set by the server) |
+| `FormOptions(on: {FormMode.create})` | A property in the create request body but not in the update request body (and the other way round for `update`) |
+| `Validator.required` | A property that is `required` in the request body (not for `bool`) |
+| `Validator.min`, `max`, `positive`, `nonNegative` | `minimum`, `maximum`; a minimum of 0 is `nonNegative`, an exclusive minimum of 0 is `positive` |
+| `Validator.minLength`, `maxLength`, `pattern`, `email`, `url` | `minLength`, `maxLength`, `pattern`, `format: email`, `format: uri` |
+| `FieldWidget.multilineText`, `password` | `maxLength` above 255 or `format: textarea`; `format: password` |
+| Dart `enum` | A string property with `enum`. The Dart names are camelCase, with `@JsonValue('ON_HOLD')` where they differ from the JSON value. An inline enum is declared in the entity file as `<Entity><Property>`; an enum that is a component schema goes to `enums.dart`, which every entity file re-exports (the generated `.prefab.dart` imports only the entity file) |
+| `@JsonKey(name:)` | A property name that is not a Dart identifier in camelCase (`payment_terms_days` becomes `paymentTermsDays`) |
+| `@Field(filterable: true)` | A `String`, `bool`, `DateTime` or enum property that is also a query parameter of the list operation (`status`, or `releasedOnFrom` / `releasedOnTo` for dates) |
+| `@Field(sortable: true)` | A property named in the `enum` of the `sort` parameter (`name,asc`) |
+| Doc comments | `description` of the schema and of the properties |
+
+## What is not derived
+
+Labels, `searchable`, the `on:` places, the item title field, `displayBuilder`
+and `builder` are not in an OpenAPI document; the defaults of `@Field()` apply.
+Add them to the scaffolded file by hand.
+
+Properties of type `object` and `array` (a nested address, a list of tags) are
+kept in the model so the JSON round-trips (`Map<String, dynamic>?`,
+`List<String>?`), but they have **no `@Field`**: the generated screens do not
+show or edit them. Write a class and a widget for them as in
+[Field widgets](field-widgets.md#custom-widgets-for-one-field), or see
+[known limitations](known-limitations.md).
+
+A path the command cannot map to an entity (a path with parameters but no
+parent collection, two paths that produce the same class name, a collection
+without any schema) is skipped, with a note.
+
+## Example
+
+`prefab_flutter_example/openapi/suppliers.json` is a small document in the style
+SpringDoc writes. `prefab_flutter_example/lib/suppliers/` holds what the
+command wrote from it, unchanged:
+
+```bash
+cd prefab_flutter_example
+dart run prefab_flutter_generator:scaffold openapi/suppliers.json --out lib/suppliers
+```
+
+A test (`test/scaffold_test.dart`) checks that the committed files are the
+command's output and drives the generated screens of the `Supplier` entity, its
+nested `Contact` entity and its `block` operation.

@@ -8,6 +8,8 @@ import 'product.prefab.dart';
 import 'reply.prefab.dart';
 import 'report.prefab.dart';
 import 'review.prefab.dart';
+import 'suppliers/contact.prefab.dart';
+import 'suppliers/supplier.prefab.dart';
 
 GoRouter createRouter({String initialLocation = '/products'}) => GoRouter(
       initialLocation: initialLocation,
@@ -16,6 +18,8 @@ GoRouter createRouter({String initialLocation = '/products'}) => GoRouter(
         ...$reviewRoutes,
         ...$replyRoutes,
         ...$reportRoutes,
+        ...$supplierRoutes,
+        ...$contactRoutes,
       ],
     );
 
