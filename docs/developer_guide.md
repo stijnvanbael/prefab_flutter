@@ -53,6 +53,13 @@ prefab_flutter_generator/
     form_screen_generator.dart      #   CreateScreenArtifact, EditScreenArtifact
     routes_generator.dart           #   RoutesArtifact (one per source file)
     prefab_generator.dart           #   PrefabGenerator: all artifact factories
+  bin/promote.dart, bin/scaffold.dart  # the commands (`dart run prefab_flutter_generator:<name>`)
+  lib/src/scaffold/                 # the scaffold command (PF-75), no build_runner
+    openapi_document.dart           #   OpenApiDocument, Schema: $ref, allOf, nullable
+    derive.dart                     #   deriveModels: paths -> entities, fields, validators
+    render.dart                     #   renderModels: entities -> formatted Dart files
+    scaffold.dart                   #   scaffoldModels, readOpenApiDocument, writeScaffold
+    command.dart                    #   runScaffoldCommand: the arguments of bin/scaffold.dart
   test/                             # one test file per generator, plus feature tests
 ```
 

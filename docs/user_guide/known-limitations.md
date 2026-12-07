@@ -7,3 +7,5 @@ These are known gaps in the current pre-release. Each has a backlog task.
 | Limitation | Workaround | Task |
 |---|---|---|
 | Detail screens do not link to the lists of nested child entities; reach them by URL (`/products/1/reviews`) or add your own link | Navigate with `context.push` | PF-35 |
+| `scaffold` writes properties of type `object` and `array` into the model without `@Field`, so the generated screens do not show them | Write a class and a field widget by hand | PF-79 |
+| The OpenAPI derivation of `scaffold` follows the documented Prefab conventions; it has not been checked against the document of a running Prefab service, so entity names, paging and operation paths may need adjusting | Edit the scaffolded files | PF-78 |

@@ -21,4 +21,5 @@ For installation and a minimal example, see the [README](../README.md#quick-star
 11. [Promoting generated code](user_guide/promoting.md)
 12. [Actions](user_guide/actions.md)
 13. [Using generated code](user_guide/using-generated-code.md)
-14. [Known limitations](user_guide/known-limitations.md)
+14. [Scaffolding models from an OpenAPI document](user_guide/scaffolding.md)
+15. [Known limitations](user_guide/known-limitations.md)

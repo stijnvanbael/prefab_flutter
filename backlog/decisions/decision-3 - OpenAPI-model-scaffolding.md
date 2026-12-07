@@ -70,5 +70,10 @@ of `@Field()`.
 
 - Follow-up: PF-78 (verify against a real document), PF-75 (scaffolding
   command), PF-76 (drift check), PF-77 (Prefab-side metadata).
+- PF-75 implements option A as `dart run prefab_flutter_generator:scaffold`
+  (user guide: "Scaffolding models from an OpenAPI document"). It derives
+  what the table lists; the table is still unverified against a real document
+  (PF-78), and fields of type object and array are kept without `@Field`
+  (PF-79).
 - Acceptance criterion #2 of PF-58 (prototype against a real service) is not
   met; PF-78 covers it.
