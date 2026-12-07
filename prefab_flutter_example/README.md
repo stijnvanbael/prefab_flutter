@@ -92,6 +92,10 @@ field). See `test/named_operations_test.dart`.
 
 The generated files (`*.g.dart`, `*.prefab.dart`) are not committed.
 
+Icons (PF-80): `pubspec.yaml` sets `flutter: uses-material-design: true`, which
+bundles the MaterialIcons font. Without it every icon renders as an empty box.
+`test/material_icons_font_test.dart` guards the setting.
+
 ## Test it
 
 ```bash
