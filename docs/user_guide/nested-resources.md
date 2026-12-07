@@ -52,6 +52,13 @@ Effects:
   its Delete action uses `commentsProvider(postId).notifier`.
 - List and detail navigation paths are built by one shared helper, so they
   always match the routes.
+- The parent's detail screen (`PostDetailScreen`) shows one tile per child
+  entity, labelled with the child's `@Entity.title` (here "Comment"), below the
+  field tiles. Tapping it pushes the child's list route
+  (`/posts/$id/comments`). This works for children declared in the same file or
+  in another one, and at every nesting depth (`OrderLine`'s detail screen links
+  to its `Note`s). A [promoted](promoting.md) detail screen is not changed: the
+  build warns, and you add the links by hand with `context.push`.
 
 ### Deeper chains and breadcrumbs
 
