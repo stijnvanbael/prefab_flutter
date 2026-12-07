@@ -32,3 +32,7 @@ dev_dependencies:
 dependency_overrides:
   prefab_flutter:
     path: ../prefab_flutter
+
+flutter:
+  # Bundles the MaterialIcons font; without it every icon renders as an empty box.
+  uses-material-design: true
