@@ -12,3 +12,9 @@
 
 The generated code depends on `flutter_riverpod`, `go_router`, `dio`, `material_ui` (Flutter 3.47+) and
 `prefab_flutter_widgets`, so your app must depend on them too.
+
+Your app's `pubspec.yaml` must also set `flutter: uses-material-design: true`.
+Without it the MaterialIcons font is not bundled and every icon in the
+generated screens (pagination, search, menus, the create button, job status)
+renders as an empty box. Widget tests do not notice, because they find icons by
+`IconData`.

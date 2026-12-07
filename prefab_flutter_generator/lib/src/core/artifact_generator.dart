@@ -4,6 +4,7 @@ import 'package:source_gen/source_gen.dart';
 
 import '../features/actions/action_scanner.dart';
 import '../features/entity_screens/child_screen.dart';
+import '../features/nested_resources/child_entity.dart';
 import 'artifact.dart';
 import 'declarations.dart';
 import 'entity_context.dart';
@@ -74,9 +75,23 @@ class ArtifactGenerator extends Generator {
         screens.add(s);
       }
     }
+    // Children declared in other files; the ones of this file are known from
+    // its manifests.
+    final childEntities = <ChildEntity>[];
+    for (final c in declarations.of(ChildEntitiesScanner.instance)) {
+      if (c.libraryUri == self || !own.contains(c.parent)) continue;
+      if (await targetsEntity(
+          name: c.parent,
+          libraryUri: self,
+          reference: c.parentReference,
+          entityLibraries: entityLibraries,
+          describe: '@Parent on ${c.className} (${c.libraryUri})')) {
+        childEntities.add(c);
+      }
+    }
     final entities = EntityContext.readAll(library, sourceFileName, actions: [
       for (final a in actions) a.uri == self ? a.inSameLibrary() : a,
-    ], childScreens: screens);
+    ], childScreens: screens, childEntities: childEntities);
     final promoted = declarations.of(PromotedScanner.instance);
     await _checkChildScreens(entities, childScreens, buildStep);
     if (entities.isEmpty) return '';

@@ -57,7 +57,14 @@ dev_dependencies:
     git:
       url: https://github.com/stijnvanbael/prefab_flutter
       path: prefab_flutter_generator
+
+flutter:
+  uses-material-design: true # bundles the icon font the generated screens use
 ```
+
+The `uses-material-design: true` setting is required: without it the
+MaterialIcons font is not bundled and every icon (pagination, search, menus,
+the create button) renders as an empty box. Widget tests do not notice.
 
 ### 2. Annotate a model
 

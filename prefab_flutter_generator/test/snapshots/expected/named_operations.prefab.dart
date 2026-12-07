@@ -390,6 +390,11 @@ class ChargerDetailScreen extends ConsumerWidget {
               'Name',
               Text(charger.name.toString()),
             ),
+            ListTile(
+              title: const Text('Session'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/chargers/$id/sessions'),
+            ),
           ],
         ),
         loading: () => prefabTheme.loadingBuilder(context),
