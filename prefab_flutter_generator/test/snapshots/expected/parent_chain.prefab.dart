@@ -531,7 +531,13 @@ class OrderDetailScreen extends ConsumerWidget {
       body: orderAsync.when(
         data: (order) => ListView(
           padding: prefabTheme.detailPadding,
-          children: [],
+          children: [
+            ListTile(
+              title: const Text('Order Line'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/orders/$id/lines'),
+            ),
+          ],
         ),
         loading: () => prefabTheme.loadingBuilder(context),
         error: (error, stackTrace) => ref
@@ -595,6 +601,11 @@ class OrderLineDetailScreen extends ConsumerWidget {
               context,
               'Product',
               Text(orderLine.product.toString()),
+            ),
+            ListTile(
+              title: const Text('Note'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/orders/$orderId/lines/$id/notes'),
             ),
           ],
         ),

@@ -852,8 +852,12 @@ class EntityManifest {
   static String viewTitle(ConstantReader view, String className) {
     final explicit = view.peek('title');
     if (explicit != null && !explicit.isNull) return explicit.stringValue;
-    return classNameWords(className).map(_capitalize).join(' ');
+    return defaultTitle(className);
   }
+
+  /// The title of an entity without an explicit `@Entity.title`.
+  static String defaultTitle(String className) =>
+      classNameWords(className).map(_capitalize).join(' ');
 
   /// The `@Entity.path` of an entity: the explicit value, or the kebab-case
   /// plural of the class name (`ProductOrder` → `product-orders`).

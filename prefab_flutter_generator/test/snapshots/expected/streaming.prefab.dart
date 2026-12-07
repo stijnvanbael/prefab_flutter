@@ -554,6 +554,11 @@ class SiteDetailScreen extends ConsumerWidget {
               'Name',
               Text(site.name.toString()),
             ),
+            ListTile(
+              title: const Text('Measurement'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/sites/$id/measurements'),
+            ),
           ],
         ),
         loading: () => prefabTheme.loadingBuilder(context),

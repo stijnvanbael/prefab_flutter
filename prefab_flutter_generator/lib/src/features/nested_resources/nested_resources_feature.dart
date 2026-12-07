@@ -1,4 +1,6 @@
 import '../../core/artifact.dart';
+import '../../core/code.dart';
+import '../../core/declarations.dart';
 import '../../core/entity_context.dart';
 import '../../core/extension_point.dart';
 import '../../core/family_key.dart';
@@ -9,6 +11,8 @@ import '../../generators/list_screen_generator.dart';
 import '../../generators/provider_generator.dart';
 import '../../generators/routes_generator.dart';
 import '../../manifest/entity_manifest.dart';
+import '../breadcrumbs/breadcrumb_items.dart';
+import 'child_entity.dart';
 
 /// Entities nested under another with `@Parent` (to any depth).
 ///
@@ -18,6 +22,10 @@ import '../../manifest/entity_manifest.dart';
 /// nested entity are added inside its parent's detail route (`childRoutes`)
 /// or, when the parent is declared in another library, as top-level routes
 /// (`routes`).
+///
+/// The detail screen of a parent gets one tile per child entity (declared in
+/// the same file or in another one) that pushes the child's nested list route
+/// (`afterFields`, order 5, before the `@EntityScreen` links at 10).
 class NestedResourcesFeature extends Feature {
   const NestedResourcesFeature();
 
@@ -25,6 +33,10 @@ class NestedResourcesFeature extends Feature {
 
   @override
   String get name => _name;
+
+  @override
+  List<DeclarationScanner<Object>> get declarationScanners =>
+      const [ChildEntitiesScanner.instance];
 
   @override
   void contribute(EntityContext entity, ArtifactSet artifacts) {
@@ -58,10 +70,51 @@ class NestedResourcesFeature extends Feature {
           ?.let((a) => addIds(a.familyKey));
     }
 
+    _childLinks(entity, artifacts);
+
     // The routes of a library are one artifact; contribute once.
     if (m == entity.libraryManifests.first) {
       final routes = artifacts.get<RoutesArtifact>(ArtifactKind.routes, id);
       if (routes != null) _routes(routes, entity.libraryManifests);
+    }
+  }
+
+  /// A tile per child entity on the detail screen of [entity].
+  void _childLinks(EntityContext entity, ArtifactSet artifacts) {
+    final m = entity.manifest;
+    final children = [
+      for (final c in entity.libraryManifests)
+        if (c.parentEntityName == m.entityName)
+          (title: c.title, path: c.path, name: c.entityName),
+      for (final c in entity.childEntities)
+        if (!entity.libraryManifests.any((l) => l.entityName == c.className))
+          (title: c.title, path: c.path, name: c.className),
+    ];
+    if (children.isEmpty) return;
+    final detail = artifacts.get<DetailScreenArtifact>(
+        ArtifactKind.detailScreen, m.entityName);
+    final promoted = artifacts.promotedName(ArtifactKind.detailScreen, m.entityName);
+    if (promoted != null) {
+      artifacts.warn('$promoted is @Promoted, so it does not link to the '
+          'lists of ${children.map((c) => c.name).join(', ')} (@Parent on '
+          '${m.entityName}). Add the links to $promoted by hand.');
+    }
+    if (detail == null) return;
+    final base = entity.paths.itemPath(m, r'$id');
+    for (final c in children) {
+      detail.afterFields.add(
+        _name,
+        Code(
+          '''
+ListTile(
+  title: const Text('${escapeDartString(c.title)}'),
+  trailing: const Icon(Icons.chevron_right),
+  onTap: () => context.push('$base/${c.path}'),
+),''',
+          imports: {Libs.materialUi, Libs.goRouter},
+        ),
+        order: 5,
+      );
     }
   }
 
