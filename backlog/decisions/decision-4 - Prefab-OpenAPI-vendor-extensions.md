@@ -39,8 +39,7 @@ kept because the extension lives on the Prefab side.
 
 ## Consequences
 
-- The Prefab issue is opened by the owner of that repository; link it in
-  PF-77 once it exists.
+- The Prefab issue is https://github.com/stijnvanbael/prefab/issues/376.
 - PF-88 teaches `scaffold` (and its `--check` mode) to read the extensions
   once Prefab publishes them.
 - Nothing in the generator changes until then; the user guide documents what

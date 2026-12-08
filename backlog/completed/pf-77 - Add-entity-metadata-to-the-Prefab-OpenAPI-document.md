@@ -1,7 +1,7 @@
 ---
 id: PF-77
 title: Add entity metadata to the Prefab OpenAPI document
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-20 12:00'
 labels: []
@@ -19,11 +19,11 @@ Prefab-side change (in stijnvanbael/prefab, not this repository): propose vendor
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The proposed extensions (aggregate grouping, searchable fields, title field, labels) are written down, ready to paste into a Prefab issue (decision-4)
-- [ ] #2 The Prefab issue exists and is linked here (the owner of stijnvanbael/prefab opens it; not reachable from this repository)
+- [x] #2 The Prefab issue exists and is linked here: https://github.com/stijnvanbael/prefab/issues/376
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Proposal: `backlog/decisions/decision-4 - Prefab-OpenAPI-vendor-extensions.md`. Reading the extensions in `scaffold` is PF-88. No generator or user-guide change, so no changelog fragment or example-app change.
+Proposal: `backlog/decisions/decision-4 - Prefab-OpenAPI-vendor-extensions.md`. Reading the extensions in `scaffold` is PF-88. Prefab issue: https://github.com/stijnvanbael/prefab/issues/376. No generator or user-guide change, so no changelog fragment or example-app change.
 <!-- SECTION:NOTES:END -->
