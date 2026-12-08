@@ -39,7 +39,8 @@ The command prints a `note:` for everything it skipped or could not derive
 An **entity** is a collection path with its item path: `/products` and
 `/products/{id}`. The class is named after the schema of the item response
 (`Product`), or after the singular of the path segment when the schema has no
-name.
+name. Documents of Prefab services name the schema `ProductResponse`; the
+suffix is not removed yet (see [known limitations](known-limitations.md)).
 
 | Written | From the document |
 |---|---|

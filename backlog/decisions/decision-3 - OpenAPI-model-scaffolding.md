@@ -8,43 +8,52 @@ status: proposed
 ## Context
 
 PF-58 asks whether annotated Dart models can be derived from the OpenAPI
-document of a Prefab service. Findings come from reading Prefab
-(`stijnvanbael/prefab`, commit `0b14289`): its `openapi` module only provides
-a default SpringDoc `OpenAPI` bean (title, description, version); the paths and
-schemas are produced by SpringDoc from the generated controllers and request
-records. **No Prefab service was run and no real document was inspected**, so
-the table below is derived from Prefab's documented REST conventions
-(`backlog/docs/feature-guides.md` 7.1, 7.17, 7.18) and must be verified against
-a real document (see PF-78).
+document of a Prefab service. The first version of the table below was derived
+from Prefab's documented REST conventions (`backlog/docs/feature-guides.md`
+7.1, 7.17, 7.18). PF-78 checked it against the document of a running Prefab
+service: a small service (`Category`, `Product` with validators, an enum, a date,
+filters and an extra `@Update`, and `Review` nested under a product) on Prefab
+`main` (Spring Boot 4, SpringDoc, OpenAPI 3.1, PostgreSQL), exported from
+`/v3/api-docs`. The service, the document and the output of `scaffold` are kept
+in `prototypes/pf-78-openapi-probe/` (throwaway). Not run: the Kafka showcase
+(the Confluent repository is not reachable from the build environment), views
+(`@ViewOf`), `@Streaming` and binary downloads.
 
 ## What can be derived
 
-| Annotation / parameter | Derivable | From |
+"Verified" is what the real document showed. Names in brackets are what the
+document contains literally.
+
+| Annotation / parameter | Derivable | Verified against a real document |
 |---|---|---|
-| `@Entity(path)` | yes | collection path (`/products`) |
-| `@Entity(title)` | yes | schema name |
-| `@Entity(paged)` | likely | `page`/`size` parameters on the list operation |
-| `@Create`, `@Update`, `@Delete` | yes | `POST`, `PUT`, `DELETE` operations |
-| `@Update(path:)` (PF-54) | likely | extra `PUT /{id}/<name>` operations |
-| `@Id` | partly | `{id}` path parameter (name and type) |
-| `@Version` | partly | a `version` property |
-| `@Field` and Dart type | yes | schema properties, `type`, `format`, `nullable`/`required` |
-| `readOnly` | yes | `readOnly: true` |
-| Create vs. update shapes (PF-53) | yes | separate request body schemas |
-| `FormOptions(on:)` | yes | fields present in only one request schema |
-| `@Parent` | yes | nested paths (`/posts/{postId}/comments`) |
-| `@Filter` (PF-55) | likely | per-field list query parameters |
-| `sortable` | partly | enum on the `sort` parameter, if documented |
-| validators | partly | `minimum`, `maxLength`, `pattern`, `format: email` |
-| `FieldWidget` | partly | enum, date, boolean, `@Text`-style long strings |
-| `searchable` | no | only a generic `q` parameter |
-| `label`, `on:` places, item title field | no | UI choices; defaults apply |
-| `displayBuilder`, `builder` | no | hand-written code |
+| `@Entity(path)` | yes | **Yes.** Collection path (`/products`). A nested collection is `/products/{productId}/reviews` |
+| `@Entity(title)` | yes | **Corrected.** The schema is named `<Aggregate>Response` (`ProductResponse`), not the aggregate. Strip the `Response` suffix. The `tags` of every operation hold the plain aggregate name (`Product`) |
+| `@Entity(paged)` | yes | **Corrected.** Every `GET` list is paged: a `pageable` query parameter (`$ref` to `Pageable`: `page`, `size`, `sort`) and a `PagedModel<Name>Response` answer (`content`, `page`). Plain arrays do not occur. `/<field>/autocomplete` is not a list of entities, see below |
+| `@Create`, `@Update`, `@Delete` | yes | **Yes.** `POST /products`, `PUT /products/{id}`, `DELETE /products/{id}`. The default `@Update` is the `PUT` on the item. `operationId` is the method name, with `_1`, `_2` for duplicates (`getList_1`): do not use it |
+| `@Update(path:)` (PF-54) | yes | **Yes, and always `PUT`.** `PUT /products/{id}/price`. The request body schema is `<Aggregate><Method>Request` (`ProductRepriceRequest`) |
+| `@Id` | partly | **Yes.** `{id}` path parameter, `type: string` with no `format` (a `Reference`) |
+| `@Version` | partly | **Partly.** `version` (`integer`, `int64`) is in the response schema only, never in a request |
+| `@Field` and Dart type | yes | **Yes.** `integer` (`int32`/`int64`), `number` (also `BigDecimal`: no `format`), `boolean`, `string` + `format: date`, enum as `enum`. A `Reference<T>` is a plain `string` (the target is not in the document). A `Product.status` enum is inline, not a component |
+| Nullable / required | yes | **Corrected.** `required` exists in request schemas only and lists properties with `@NotNull`/`@NotBlank` (not `@Min`, not primitives). Response schemas have no `required` and no `nullable`: every response property is optional. SpringDoc does not write `nullable` |
+| `readOnly` | yes | **Corrected.** `readOnly: true` is never written. A property that is in the response but in no request body (`active`, `version`) is the only signal |
+| Create vs. update shapes (PF-53) | yes | **Yes.** Separate schemas: `Create<Aggregate>Request` and `<Aggregate><Method>Request` |
+| `FormOptions(on:)` | yes | **Yes.** Fields in only one request schema |
+| `@Parent` | yes | **Yes, with a duplicate.** Nested path with the parent id as `{productId}`. The parent reference is **not** in the create request body (it comes from the path) but is a property of the response (`product`) |
+| `@Filter` (PF-55) | likely | **Corrected.** Filters are query parameters on the list operation, named by the filter's `parameter` or by the field plus the operator (`brand`, `category`, `priceGreaterThanOrEqual`, `priceLessThanOrEqual`, `query` for `FULL_TEXT`). All are listed as `required: true` (a SpringDoc quirk) |
+| `sortable` | partly | **No.** `sort` is a property of the `Pageable` schema, an array of free strings, with no `enum` |
+| validators | partly | **Yes.** `@Size` is `maxLength` with `minLength: 0`, `@Min`/`@Max` are `minimum`/`maximum`, `@Positive` is `exclusiveMinimum: 0`, `@Email` is `format: email` (plus the default `maxLength: 255`). A `Reference` gets `maxLength: 255` |
+| `FieldWidget` | partly | **Yes.** Enum, date, boolean as listed. `@Text` is not visible (a plain `string` without `maxLength`) |
+| `searchable` | no | **Confirmed.** `query` filters only exist when the aggregate declares `FULL_TEXT` |
+| `label`, `on:` places, item title field | no | **Confirmed.** Not in the document |
+| `displayBuilder`, `builder` | no | **Confirmed.** Hand-written code |
+| Aggregate grouping | no | **Corrected: yes.** Every operation has one `tag`: the aggregate name. No extension is needed for grouping |
+| Autocomplete | | New: `GET /<collection>/<field>/autocomplete?query=&page=&limit=` answers a list of strings. It is not an entity |
 
 ## Missing in the document (candidates for the Prefab side)
 
-- Which operations belong to one entity (grouping by tag or an
-  `x-prefab-aggregate` extension).
+- Which operations belong to one entity: the `tags` hold the aggregate name,
+  but `x-prefab-aggregate` still gives a stable link between the aggregate and
+  its `<Name>Response` schema (see decision-4).
 - Searchable fields, default sort and the title field.
 - Human-readable labels (`title` on properties).
 - Internal (`Exposure.INTERNAL`) aggregates and `@ViewOf` views appear as
@@ -73,12 +82,15 @@ of `@Field()`.
   decision-4).
 - PF-75 implements option A as `dart run prefab_flutter_generator:scaffold`
   (user guide: "Scaffolding models from an OpenAPI document"). It derives
-  what the table lists; the table is still unverified against a real document
-  (PF-78), and fields of type object and array are kept without `@Field`
-  (PF-79).
+  what the table lists. Fields of type object and array are kept without
+  `@Field` (PF-79).
 - PF-76 implements the `--check` mode (`scaffold <document> --out <models>
   --check`): it reads the models as syntax, compares entities, fields,
   operations and parameters with what the document derives, writes nothing and
   exits with 1 on drift.
-- Acceptance criterion #2 of PF-58 (prototype against a real service) is not
-  met; PF-78 covers it.
+- PF-78 verified the table against a real document (acceptance criterion #2 of
+  PF-58). Running `scaffold` on it showed defects, fixed by PF-89: class names
+  keep the `Response` suffix, `/<collection>/<field>/autocomplete` becomes an
+  entity, a nested entity gets the parent twice (`productId` and the
+  read-only `product`), list filters other than equality are lost
+  (`priceGreaterThanOrEqual`, `query`), and `sortable` can never be derived.
