@@ -11,6 +11,34 @@ class ScaffoldEnum {
   final List<({String name, String json})> values;
 }
 
+/// What a file declares besides its main class: the enums and embedded classes
+/// of one entity file or of `embedded.dart`.
+mixin ScaffoldScope {
+  /// Enums declared in this file.
+  List<ScaffoldEnum> enums = [];
+
+  /// Component enums this file uses, declared in `enums.dart`.
+  Set<ScaffoldEnum> sharedEnums = {};
+
+  /// Embedded classes (object properties) declared in this file.
+  List<ScaffoldClass> classes = [];
+
+  /// Component object schemas this file uses, declared in `embedded.dart`.
+  Set<ScaffoldClass> sharedClasses = {};
+}
+
+/// A class for an object property (`address`): a JSON-serializable value class
+/// without `@Entity`, kept in the entity file (an inline schema) or in
+/// `embedded.dart` (a component schema, then [shared]).
+class ScaffoldClass with ScaffoldScope {
+  ScaffoldClass(this.name, {this.description, this.shared = false});
+
+  String name;
+  final String? description;
+  final bool shared;
+  final List<ScaffoldField> fields = [];
+}
+
 /// A field of an entity or of a parameters class.
 class ScaffoldField {
   ScaffoldField({
@@ -39,9 +67,28 @@ class ScaffoldField {
   /// The Dart enum when [type] is an enum.
   ScaffoldEnum? enumType;
 
+  /// The embedded class when [type] is a class made from an object schema, or
+  /// a `List` of one.
+  ScaffoldClass? classType;
+
   /// `false` for types the generated UI cannot edit (objects, arrays): the
   /// field is kept in the class for JSON, without `@Field`.
   bool supported = true;
+
+  /// `true` for a type the screens can show but not edit (an embedded object,
+  /// a list of numbers): `@Field(on: {Place.detail})`, never in a form. The
+  /// value is kept when the form saves.
+  bool displayOnly = false;
+
+  /// The field is in a parameters class: a form only, no places.
+  bool inParameters = false;
+
+  /// The type is an array (`List<...>`).
+  bool get isList => type.startsWith('List<');
+
+  /// Whether the type is a `List` of strings or of an enum: `tags` and
+  /// `multiSelect` edit it.
+  bool isEditableList = false;
 
   bool isId = false;
   bool isVersion = false;
@@ -66,11 +113,21 @@ class ScaffoldField {
   /// Whether the field is annotated with `@Field`.
   bool get annotated => !isId && !isVersion && supported;
 
+  /// The `Place` names of `@Field(on:)`, in the order they are written; empty
+  /// for every place.
+  List<String> get places {
+    if (inParameters) return const [];
+    if (displayOnly || (isEditableList && readOnly)) return const ['detail'];
+    if (isEditableList) return const ['detail', 'form'];
+    return const [];
+  }
+
   String get dartType => isNullable ? '$type?' : type;
 
   /// The `@Field(...)` annotation.
   String get fieldAnnotation {
     final args = <String>[
+      if (places.isNotEmpty) 'on: {${places.map((p) => 'Place.$p').join(', ')}}',
       if (sortable) 'sortable: true',
       if (filterable) 'filterable: true',
       if (readOnly) 'readOnly: true',
@@ -105,7 +162,7 @@ class ScaffoldOperation {
 }
 
 /// An entity derived from the paths of one resource.
-class ScaffoldEntity {
+class ScaffoldEntity with ScaffoldScope {
   ScaffoldEntity({
     required this.className,
     required this.collectionPath,
@@ -144,12 +201,6 @@ class ScaffoldEntity {
   List<ScaffoldField> fields = [];
   List<ScaffoldOperation> operations = [];
 
-  /// Enums declared in the entity's own file.
-  List<ScaffoldEnum> enums = [];
-
-  /// Component enums this entity uses, declared in `enums.dart`.
-  Set<ScaffoldEnum> sharedEnums = {};
-
   /// The `@Entity(...)` annotation: only the parameters that differ from the
   /// defaults are written.
   String get entityAnnotation {
@@ -165,10 +216,19 @@ class ScaffoldEntity {
 
 /// What the command writes and what it found on the way.
 class ScaffoldResult {
-  ScaffoldResult(this.entities, this.sharedEnums, this.notes);
+  ScaffoldResult(
+    this.entities,
+    this.sharedEnums,
+    this.notes, {
+    this.sharedClasses = const [],
+  });
 
   final List<ScaffoldEntity> entities;
   final List<ScaffoldEnum> sharedEnums;
+
+  /// The classes of the document's component object schemas that entities
+  /// use, written to `embedded.dart`.
+  final List<ScaffoldClass> sharedClasses;
 
   /// Things the developer should know: skipped paths, fields left out of the
   /// UI, assumptions.

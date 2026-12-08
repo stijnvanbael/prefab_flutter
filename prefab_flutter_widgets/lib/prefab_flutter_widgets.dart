@@ -17,6 +17,7 @@ export 'src/widgets/prefab_form_errors.dart';
 export 'src/widgets/prefab_operation.dart';
 export 'src/widgets/prefab_filter_widgets.dart';
 export 'src/widgets/prefab_job_widgets.dart';
+export 'src/widgets/prefab_list_fields.dart';
 export 'src/widgets/prefab_not_found_screen.dart';
 export 'src/widgets/prefab_new_items_banner.dart';
 export 'src/widgets/prefab_pagination_bar.dart';

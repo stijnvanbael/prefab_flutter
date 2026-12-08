@@ -46,6 +46,13 @@ class FieldManifest {
   /// When `true` the Dart type of the field is nullable (e.g. `String?`).
   final bool isNullable;
 
+  /// The element type of a `List` field (`String` for `List<String>`), or
+  /// `null` for any other type.
+  final String? listElementType;
+
+  /// Whether the element type of a `List` field is an enum.
+  final bool listElementIsEnum;
+
   /// The hand-written form widget (`@Field.form.builder`), if any.
   final CustomWidgetRef? customForm;
 
@@ -85,6 +92,8 @@ class FieldManifest {
     this.fieldWidget = FieldWidget.auto,
     this.isEnum = false,
     this.isNullable = false,
+    this.listElementType,
+    this.listElementIsEnum = false,
     this.customForm,
     this.customDisplay,
     this.places,
@@ -95,6 +104,9 @@ class FieldManifest {
     this.filterable = false,
     String? jsonName,
   }) : jsonName = jsonName ?? name;
+
+  /// Whether the field is a `List` (any element type).
+  bool get isList => listElementType != null;
 
   /// Whether the field appears in [place].
   bool isOn(Place place) => places == null || places!.contains(place);

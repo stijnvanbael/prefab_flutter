@@ -1,0 +1,37 @@
+class CampaignApiClient
+  CampaignApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<Campaign>> list( {String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<Campaign> getById(int id);
+  Future<Campaign> create(Campaign campaign);
+  Future<Campaign> update(Campaign campaign);
+  Future<void> delete(Campaign campaign);
+final campaignDetailProvider = FutureProvider.autoDispose.family<Campaign, int>;
+final campaignsProvider = AsyncNotifierProvider.autoDispose<CampaignsNotifier, PrefabPage<Campaign>>;
+class CampaignsNotifier extends AutoDisposeAsyncNotifier<PrefabPage<Campaign>>
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<Campaign>> build();
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+  Future<void> create(Campaign campaign);
+  Future<void> updateEntity(Campaign campaign);
+final campaignApiClientProvider = Provider.autoDispose<CampaignApiClient>;
+class CampaignDetailScreen extends ConsumerWidget
+  final int id;
+  const CampaignDetailScreen({super.key, required this.id});
+  Widget build(BuildContext context, WidgetRef ref);
+class CampaignListScreen extends ConsumerWidget
+  const CampaignListScreen({super.key});
+  Widget build(BuildContext context, WidgetRef ref);
+class CampaignCreateScreen extends ConsumerStatefulWidget
+  const CampaignCreateScreen({super.key});
+  ConsumerState<CampaignCreateScreen> createState();
+class CampaignEditScreen extends ConsumerStatefulWidget
+  final int id;
+  const CampaignEditScreen({super.key, required this.id});
+  ConsumerState<CampaignEditScreen> createState();
+List<RouteBase> get $listFieldsRoutes;

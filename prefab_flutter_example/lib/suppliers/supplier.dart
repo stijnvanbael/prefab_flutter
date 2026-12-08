@@ -6,11 +6,37 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:prefab_flutter/prefab_flutter.dart';
 
+import 'embedded.dart';
 import 'enums.dart';
 
 export 'enums.dart';
 
 part 'supplier.g.dart';
+
+enum SupplierChannel {
+  @JsonValue('EMAIL')
+  email,
+  @JsonValue('PHONE')
+  phone,
+  @JsonValue('PORTAL')
+  portal,
+}
+
+@JsonSerializable()
+class SupplierAudit {
+  final String? auditor;
+
+  final bool? passed;
+
+  const SupplierAudit({this.auditor, this.passed});
+
+  factory SupplierAudit.fromJson(Map<String, dynamic> json) =>
+      _$SupplierAuditFromJson(json);
+  Map<String, dynamic> toJson() => _$SupplierAuditToJson(this);
+
+  @override
+  String toString() => [auditor, passed].nonNulls.join(', ');
+}
 
 /// The parameters of an operation: a form with these fields opens,
 /// and its JSON is the request body.
@@ -71,9 +97,20 @@ class Supplier {
   @JsonKey(name: 'payment_terms_days')
   final int? paymentTermsDays;
 
-  final Map<String, dynamic>? address;
+  @Field(on: {Place.detail})
+  final Address? address;
 
+  @Field(on: {Place.detail, Place.form})
   final List<String>? tags;
+
+  @Field(on: {Place.detail, Place.form})
+  final List<SupplierChannel>? channels;
+
+  @Field(on: {Place.detail}, readOnly: true)
+  final List<int>? qualityScores;
+
+  @Field(on: {Place.detail}, readOnly: true)
+  final SupplierAudit? audit;
 
   @Field(sortable: true, readOnly: true)
   final DateTime createdAt;
@@ -96,6 +133,9 @@ class Supplier {
       this.paymentTermsDays,
       this.address,
       this.tags,
+      this.channels,
+      this.qualityScores,
+      this.audit,
       required this.createdAt,
       this.vatNumber});
 

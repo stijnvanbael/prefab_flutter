@@ -55,6 +55,13 @@ class MockBackendAdapter implements HttpClientAdapter {
         'status': 'ACTIVE',
         'rating': 4,
         'payment_terms_days': 30,
+        // Lists and objects (PF-79): tags and channels are edited as chips,
+        // the address, scores and audit are shown only.
+        'address': {'street': 'Main Street 1', 'city': 'Brussels'},
+        'tags': ['tools', 'preferred'],
+        'channels': ['EMAIL', 'PHONE'],
+        'qualityScores': [4, 5, 3],
+        'audit': {'auditor': 'Bureau Veritas', 'passed': true},
         'createdAt': '2024-02-10T08:00:00.000',
       },
       {

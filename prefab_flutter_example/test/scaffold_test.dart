@@ -11,6 +11,11 @@ import 'package:prefab_flutter_widgets/prefab_flutter_widgets.dart';
 /// PF-75: `lib/suppliers/` was scaffolded from `openapi/suppliers.json` with
 /// `dart run prefab_flutter_generator:scaffold`.
 Future<void> _pumpApp(WidgetTester tester, String location) async {
+  // Tall enough for the whole form: a ListView builds only what is visible.
+  tester.view
+    ..physicalSize = const Size(800, 3000)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [prefabDioProvider.overrideWithValue(createMockDio())],
@@ -26,7 +31,8 @@ void main() {
       File('openapi/suppliers.json').readAsStringSync(),
     );
     expect(scaffold.files.map((f) => f.name),
-        unorderedEquals(['supplier.dart', 'contact.dart', 'enums.dart']));
+        unorderedEquals(
+            ['supplier.dart', 'contact.dart', 'enums.dart', 'embedded.dart']));
     for (final f in scaffold.files) {
       expect(File('lib/suppliers/${f.name}').readAsStringSync(), f.content,
           reason: '${f.name} drifted from the scaffold output; regenerate it '

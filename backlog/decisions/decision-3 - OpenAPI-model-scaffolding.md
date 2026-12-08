@@ -82,8 +82,11 @@ of `@Field()`.
   decision-4).
 - PF-75 implements option A as `dart run prefab_flutter_generator:scaffold`
   (user guide: "Scaffolding models from an OpenAPI document"). It derives
-  what the table lists. Fields of type object and array are kept without
-  `@Field` (PF-79).
+  what the table lists. PF-79 added arrays of strings and enums (edited as
+  chips), objects with properties (embedded classes, shown in the detail
+  screen) and a note for probable `Reference<T>` strings; free-form objects
+  and nested arrays stay without `@Field`. Editing embedded objects is PF-90,
+  reference pickers are PF-91.
 - PF-76 implements the `--check` mode (`scaffold <document> --out <models>
   --check`): it reads the models as syntax, compares entities, fields,
   operations and parameters with what the document derives, writes nothing and

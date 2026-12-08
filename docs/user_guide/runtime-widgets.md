@@ -20,6 +20,8 @@
 | `PrefabJobIndicator` / `PrefabJobBanner` / `PrefabJobState` | yes (list and detail screens of `@JobStatus` entities) | Running, done and failed state of a job: a small indicator for list items, a banner with the failure message for the detail screen |
 | `PrefabJobPoller` / `prefabPolledDetail` | yes (providers of `@JobStatus` entities) | Refresh the list notifier, or the detail provider, every interval while a job runs; stop when it is final, ignore failed refreshes |
 | `PrefabEventSource` / `prefabEventsProvider` / `PrefabEvent` | yes (providers of `@Streaming` entities) | SSE client with reconnect (signals `PrefabEvent.reconnected()` so lists and details reload), shared per URL; the events of a collection, see [Live updates](rest-contract.md#live-updates-streaming) |
+| `PrefabTagsField` / `PrefabMultiSelectField<T>` | yes (create and edit screens, for `List` fields) | Form fields that edit a `List<String>` as chips, or a `List` of enum values as filter chips. They are `FormField`s: `initialValue` is the list to show (a new list replaces the shown one), `onChanged` gets the new list, `validator` runs on it |
+| `PrefabChipList` | yes (detail screen and list tile, for `List` fields) | Read-only chips of a list of texts, an em dash when it is empty or `null` |
 | `PrefabBackend` / `prefabBackendProvider` | yes (API client) | Query parameters, page response, sort and id encoding of REST requests; Prefab and Simple presets |
 
 You can use these widgets in hand-written screens too.

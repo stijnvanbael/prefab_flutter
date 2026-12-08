@@ -664,6 +664,12 @@ class EntityManifest {
         : FieldWidget.auto;
 
     final isEnum = field.type.element is EnumElement;
+    final fieldType = field.type;
+    final listElement = fieldType is InterfaceType &&
+            fieldType.isDartCoreList &&
+            fieldType.typeArguments.length == 1
+        ? fieldType.typeArguments.single
+        : null;
     final customForm = _readCustomWidget(
       formReader.peek('builder'),
       field,
@@ -693,6 +699,8 @@ class EntityManifest {
         isEnum: isEnum,
         isNullable:
             field.type.nullabilitySuffix == NullabilitySuffix.question,
+        listElementType: _plainType(listElement),
+        listElementIsEnum: listElement?.element is EnumElement,
         places: places,
         // The server owns the status of a job (PF-57): never in a form.
         readOnly: (reader.peek('readOnly')?.boolValue ?? false) ||

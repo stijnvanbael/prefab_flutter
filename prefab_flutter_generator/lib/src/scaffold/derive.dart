@@ -41,11 +41,29 @@ ScaffoldResult deriveModels(OpenApiDocument doc, {Set<String> only = const {}}) 
     for (final e in result.entities)
       if (selected.contains(e)) e,
   ];
-  final used = {for (final e in entities) ...e.sharedEnums};
+  // What the selected entities use, also through the embedded classes.
+  final usedClasses = <ScaffoldClass>{};
+  void collect(ScaffoldScope scope) {
+    for (final c in scope.sharedClasses) {
+      if (usedClasses.add(c)) collect(c);
+    }
+  }
+
+  for (final e in entities) {
+    collect(e);
+  }
+  final used = {
+    for (final e in entities) ...e.sharedEnums,
+    for (final c in usedClasses) ...c.sharedEnums,
+  };
   return ScaffoldResult(
     entities,
     [for (final e in result.sharedEnums) if (used.contains(e)) e],
     result.notes,
+    sharedClasses: [
+      for (final c in result.sharedClasses)
+        if (usedClasses.contains(c)) c,
+    ],
   );
 }
 
@@ -66,6 +84,7 @@ class _Deriver {
   final OpenApiDocument doc;
   final notes = <String>[];
   final sharedEnums = <String, ScaffoldEnum>{};
+  final sharedClasses = <String, ScaffoldClass>{};
   late final Map<String, Map<String, Object?>> paths = doc.paths;
 
   static bool _isParam(String s) => s.startsWith('{') && s.endsWith('}');
@@ -108,8 +127,69 @@ class _Deriver {
       if (entity != null) entities[c] = entity;
     }
     final list = entities.values.toList();
-    return ScaffoldResult(list, sharedEnums.values.toList(), notes);
+    _renameClassesOfEntities(list);
+    _noteReferences(list);
+    return ScaffoldResult(
+      list,
+      sharedEnums.values.toList(),
+      notes,
+      sharedClasses: sharedClasses.values.toList(),
+    );
   }
+
+  /// A component object schema that is also the schema of an entity
+  /// (`category` of a product answers a `Category`) must not take the class
+  /// name of the entity: the embedded class becomes `CategoryValue`.
+  void _renameClassesOfEntities(List<ScaffoldEntity> entities) {
+    final taken = {for (final e in entities) e.className};
+    final all = <ScaffoldField>[
+      for (final e in entities) ...[
+        ...e.fields,
+        for (final o in e.operations) ...?o.parameters?.fields,
+        for (final c in e.classes) ...c.fields,
+      ],
+      for (final c in sharedClasses.values) ...c.fields,
+    ];
+    for (final c in sharedClasses.values) {
+      if (!taken.contains(c.name)) continue;
+      final old = c.name;
+      c.name = '${old}Value';
+      for (final f in all) {
+        if (f.classType == c) {
+          f.type = f.type.replaceAll(RegExp('\\b$old\\b'), c.name);
+        }
+      }
+      notes.add('The object schema $old is also an entity: its embedded '
+          'class is named ${c.name}.');
+    }
+  }
+
+  /// A string property named after an entity (`category`, `categoryId`) is
+  /// probably a Prefab `Reference<T>`. The document does not say so; the field
+  /// stays a plain string and the developer is told.
+  void _noteReferences(List<ScaffoldEntity> entities) {
+    final byName = {
+      for (final e in entities) _lowerFirst(e.className): e,
+    };
+    for (final e in entities) {
+      for (final f in e.fields) {
+        if (f.isId || f.isVersion || f.parent != null) continue;
+        if (f.type != 'String' && f.type != 'int') continue;
+        if (f.enumType != null || !f.supported) continue;
+        final base = f.dartName.endsWith('Id') && f.dartName.length > 2
+            ? f.dartName.substring(0, f.dartName.length - 2)
+            : f.dartName;
+        final target = byName[base];
+        if (target == null || identical(target, e)) continue;
+        notes.add('${e.className}.${f.dartName} looks like a reference to '
+            '${target.className}: it is a plain ${f.type} field, shown and '
+            'edited as such (a picker for references is planned in PF-91).');
+      }
+    }
+  }
+
+  static String _lowerFirst(String s) =>
+      s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
 
   /// Finds the collections (`/products`), their item paths (`/products/{id}`),
   /// parents, named operations and event streams.
@@ -322,12 +402,18 @@ class _Deriver {
         if (field.readOnly) {
           field.validators.clear();
           field.widget = null;
-        } else if (create != null && update != null) {
+        } else if (create != null && update != null && !field.displayOnly) {
           if (inCreate && !inUpdate) field.formModes = {'create'};
           if (inUpdate && !inCreate) field.formModes = {'update'};
         }
         field.sortable = sortFields.contains(key);
         field.filterable = _isFilterable(field, key, queryParams);
+        if (field.displayOnly) {
+          notes.add('${entity.className}.${field.dartName} (${field.type}) is '
+              'shown in the detail screen but not edited in the forms: the '
+              'value is kept when a form saves it (editing is planned in '
+              'PF-90).');
+        }
       } else {
         notes.add('${entity.className}.${field.dartName} '
             '(${schema.type ?? 'any'}) is kept in the model for JSON but has '
@@ -351,6 +437,7 @@ class _Deriver {
               p.value,
               required: body.required.contains(p.key),
               requiredInRequest: body.required.contains(p.key),
+              inForm: true,
             ),
         ]);
       }
@@ -422,8 +509,13 @@ class _Deriver {
     Schema schema, {
     required bool required,
     required bool requiredInRequest,
+    bool inForm = false,
   }) {
-    final mapped = _mapType(entity, schema, '${entity.className}${pascalCase(key)}');
+    final mapped =
+        _mapType(entity, schema, '${entity.className}${pascalCase(key)}');
+    // A parameters class is only a form: what the form cannot edit has no
+    // `@Field`.
+    final displayOnly = mapped.displayOnly && !inForm;
     final field = ScaffoldField(
       jsonName: key,
       dartName: camelCase(key),
@@ -431,8 +523,12 @@ class _Deriver {
       description: schema.description,
     )
       ..enumType = mapped.enumType
-      ..supported = mapped.supported;
-    if (!mapped.supported) {
+      ..classType = mapped.classType
+      ..displayOnly = displayOnly
+      ..isEditableList = mapped.editableList
+      ..inParameters = inForm
+      ..supported = mapped.supported && (!mapped.displayOnly || displayOnly);
+    if (!field.supported || displayOnly) {
       // The UI cannot edit the value: never required, so a create without it
       // is possible.
       field
@@ -449,6 +545,11 @@ class _Deriver {
 
   void _validatorsAndWidget(ScaffoldField field, Schema s, bool required) {
     final v = field.validators;
+    if (field.isList) {
+      // An empty list is a value; only `minItems` asks for one entry.
+      if ((s.minItems ?? 0) > 0) v.add('Validator.required');
+      return;
+    }
     if (required) v.add('Validator.required');
     if (field.type == 'String') {
       if (s.format == 'email') v.add('Validator.email');
@@ -481,11 +582,7 @@ class _Deriver {
 
   String _number(num n) => n == n.toInt() ? '${n.toInt()}' : '$n';
 
-  ({String type, bool supported, ScaffoldEnum? enumType}) _mapType(
-    ScaffoldEntity entity,
-    Schema s,
-    String enumHint,
-  ) {
+  _Mapped _mapType(ScaffoldScope scope, Schema s, String hint) {
     final values = s.enumValues;
     if (values.isNotEmpty && values.every((v) => v is String)) {
       final json = [for (final v in values) v as String];
@@ -493,50 +590,147 @@ class _Deriver {
       if (s.refName != null) {
         e = sharedEnums.putIfAbsent(
             s.refName!, () => ScaffoldEnum(className(s.refName!), json));
-        entity.sharedEnums.add(e);
+        scope.sharedEnums.add(e);
       } else {
-        e = entity.enums.firstWhere(
-          (x) => x.name == enumHint,
+        var name = hint;
+        final same = scope.enums.where((x) => x.name == name).firstOrNull;
+        if (same != null && !_sameValues(same, json)) name = '${hint}Item';
+        e = scope.enums.firstWhere(
+          (x) => x.name == name,
           orElse: () {
-            final created = ScaffoldEnum(enumHint, json);
-            entity.enums.add(created);
+            final created = ScaffoldEnum(name, json);
+            scope.enums.add(created);
             return created;
           },
         );
       }
-      return (type: e.name, supported: true, enumType: e);
+      return _Mapped(e.name, enumType: e);
     }
     switch (s.type) {
       case 'integer':
-        return (type: 'int', supported: true, enumType: null);
+        return _Mapped('int');
       case 'number':
-        return (type: 'double', supported: true, enumType: null);
+        return _Mapped('double');
       case 'boolean':
-        return (type: 'bool', supported: true, enumType: null);
+        return _Mapped('bool');
       case 'string':
         final dateTime = s.format == 'date-time' || s.format == 'date';
-        return (
-          type: dateTime ? 'DateTime' : 'String',
-          supported: true,
-          enumType: null,
-        );
+        return _Mapped(dateTime ? 'DateTime' : 'String');
       case 'array':
         final item = s.items;
-        final inner = item == null
-            ? null
-            : _mapType(entity, item, '${enumHint}Item');
-        return (
-          type: 'List<${inner?.type ?? 'Object'}>',
-          supported: false,
-          enumType: null,
+        if (item == null) return _Mapped('List<Object>', supported: false);
+        final inner = _mapType(scope, item, _singularHint(hint));
+        if (!inner.supported || inner.type.startsWith('List<')) {
+          return _Mapped('List<${inner.type}>', supported: false);
+        }
+        // Strings and enum values are edited as chips; anything else (numbers,
+        // dates, objects) is shown.
+        final editable = inner.enumType != null || inner.type == 'String';
+        return _Mapped(
+          'List<${inner.type}>',
+          displayOnly: !editable,
+          editableList: editable,
+          classType: inner.classType,
         );
       case 'object':
-        return (
-          type: 'Map<String, dynamic>',
-          supported: false,
-          enumType: null,
-        );
+        if (s.properties.isEmpty) {
+          return _Mapped('Map<String, dynamic>', supported: false);
+        }
+        final cls = _classOf(scope, s, hint);
+        return _Mapped(cls.name, displayOnly: true, classType: cls);
     }
-    return (type: 'Object', supported: false, enumType: null);
+    return _Mapped('Object', supported: false);
   }
+
+  static bool _sameValues(ScaffoldEnum e, List<String> json) =>
+      e.values.map((v) => v.json).join('\u0000') == json.join('\u0000');
+
+  /// `ProductTags` -> `ProductTag`: the name for the enum or class of the
+  /// elements of an array.
+  static String _singularHint(String hint) {
+    final m = RegExp(r'^(.*?)([A-Z][a-z0-9]*)$').firstMatch(hint);
+    if (m == null) return hint;
+    final last = singular(m[2]!.toLowerCase());
+    return '${m[1]}${last[0].toUpperCase()}${last.substring(1)}';
+  }
+
+  /// The class of an object schema: shared (`embedded.dart`) when it is a
+  /// component schema, else declared in the file of [scope] as [hint].
+  ScaffoldClass _classOf(ScaffoldScope scope, Schema s, String hint) {
+    final ref = s.refName;
+    if (ref != null) {
+      final known = sharedClasses[ref];
+      if (known != null) {
+        scope.sharedClasses.add(known);
+        return known;
+      }
+      final cls = ScaffoldClass(className(ref),
+          description: s.description, shared: true);
+      // Registered before its fields are mapped: a schema may refer to itself.
+      sharedClasses[ref] = cls;
+      scope.sharedClasses.add(cls);
+      _fillClass(cls, s, cls);
+      return cls;
+    }
+    var name = hint;
+    for (var i = 2; scope.classes.any((c) => c.name == name); i++) {
+      name = '$hint$i';
+    }
+    final cls = ScaffoldClass(name, description: s.description);
+    scope.classes.add(cls);
+    _fillClass(cls, s, scope);
+    return cls;
+  }
+
+  /// The fields of an embedded class: plain Dart, no `@Field` (the screens
+  /// show the object as one value).
+  void _fillClass(ScaffoldClass cls, Schema s, ScaffoldScope scope) {
+    final used = <String>{};
+    for (final e in s.properties.entries) {
+      final mapped = _mapType(scope, e.value, '${cls.name}${pascalCase(e.key)}');
+      final nullable = !s.required.contains(e.key) || e.value.allowsNull;
+      final field = ScaffoldField(
+        jsonName: e.key,
+        dartName: camelCase(e.key),
+        type: mapped.type,
+        description: e.value.description,
+        isRequired: !nullable,
+        isNullable: nullable,
+      )
+        ..enumType = mapped.enumType
+        ..classType = mapped.classType
+        ..supported = false;
+      if (!used.add(field.dartName)) {
+        notes.add('${cls.name}: property "${e.key}" skipped, its Dart name '
+            '${field.dartName} is taken.');
+        continue;
+      }
+      cls.fields.add(field);
+    }
+  }
+}
+
+/// The Dart type of a property and how the screens treat it.
+class _Mapped {
+  _Mapped(
+    this.type, {
+    this.supported = true,
+    this.displayOnly = false,
+    this.editableList = false,
+    this.enumType,
+    this.classType,
+  });
+
+  final String type;
+
+  /// `false` for a type the screens cannot show either (no `@Field`).
+  final bool supported;
+
+  /// The screens show the value, the forms do not edit it.
+  final bool displayOnly;
+
+  /// A list of strings or of an enum, edited as chips.
+  final bool editableList;
+  final ScaffoldEnum? enumType;
+  final ScaffoldClass? classType;
 }

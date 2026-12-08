@@ -15,9 +15,12 @@
 | `dateTimePicker` | Read-only `TextFormField` that chains `showDatePicker` and `showTimePicker` | — (`DateTime` defaults to `datePicker`) |
 | `dropdown` | `DropdownButtonFormField` over `Type.values`, labelled with `name` | enum types |
 | `toggle` | `SwitchListTile` | `bool` |
+| `tags` | `PrefabTagsField`: type a value, add it with Enter or the add button, remove it with the chip's delete icon | `List<String>` |
+| `multiSelect` | `PrefabMultiSelectField`: one `FilterChip` per value of the enum, in declaration order, labelled with `name` | `List<E>` of an enum `E` |
 
 `auto` inference rules: `bool` → `toggle`; enum types → `dropdown`;
-`DateTime` → `datePicker`; `int`/`double`/`num` → `numberInput`; every other type
+`DateTime` → `datePicker`; `int`/`double`/`num` → `numberInput`; `List<String>` → `tags`;
+`List<E>` of an enum → `multiSelect`; every other type
 (`String`, …) → a plain `TextFormField`. `multilineText`, `password`,
 `timePicker` and `dateTimePicker` are never inferred; set them explicitly.
 
@@ -33,6 +36,42 @@ display string, formatted with the locale's `MaterialLocalizations`
 supported field type because entity classes stay pure Dart. Using
 `timePicker` on a type other than `Duration`/`String`, or `dateTimePicker` on
 a type other than `DateTime`, fails the build with an error.
+
+## Lists
+
+A `List<String>` and a `List` of an enum are edited as chips (`tags`,
+`multiSelect`, PF-79). Both are inferred from the type, so
+`@Field() final List<String>? tags;` is enough. Apart from that:
+
+- **Empty is a value.** The form builds an empty list for a field without
+  chips; a nullable field gets `null` instead. A non-nullable list may be empty
+  unless `Validator.required` is set, which asks for at least one value. Only
+  `Validator.required` can be combined with these widgets (like the other
+  non-text widgets).
+- **Detail screen and list tile** show a list as one `Chip` per value
+  (`PrefabChipList`): the `name` of an enum value, `toString()` of any other
+  element, and an em dash for an empty or `null` list. This holds for every
+  `List` field, also for one that is not edited in the forms (a `List<int>`).
+- A `List` of any other type has no input widget. Keep it out of the forms
+  with `@Field(on: {Place.detail})`: the edit screen then keeps its stored
+  value, and the create screen leaves it `null`. A list left in the form
+  fails the build with the message of a type the form cannot convert.
+- `FieldWidget.tags` on another type, or `multiSelect` on a list that is not
+  of an enum, fails the build with a message naming the field.
+
+```dart
+enum Channel { email, phone, portal }
+
+@Field(on: {Place.detail, Place.form})
+final List<String>? tags;
+
+@Field(on: {Place.detail, Place.form})
+final List<Channel>? channels;
+```
+
+An object kept in a field of its own class is shown with its `toString()`
+(the [scaffold command](scaffolding.md#what-is-derived) writes one that joins
+the values); editing it in a form is planned in PF-90.
 
 ## Custom widgets for one field
 
