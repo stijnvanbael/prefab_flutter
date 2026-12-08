@@ -13,8 +13,10 @@ sort and title field, labels, and the link from a view to its aggregate. The
 model is the app (vision principle 1), so the model should not have to repeat
 what the backend already knows. This record is the proposal for the Prefab side
 (`stijnvanbael/prefab`), written so it can be copied into a Prefab issue.
-The table in decision-3 is still unverified against a real document (PF-78);
-check the extension names against that document first.
+The table in decision-3 was verified against a real document (PF-78). It
+shows that every operation already carries the aggregate name as its `tag`, so
+`x-prefab-aggregate` mainly links the aggregate to its `<Name>Response` schema
+and marks internal ones; the other extensions are still not in the document.
 
 ## Proposal
 
