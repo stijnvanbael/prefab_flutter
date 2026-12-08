@@ -1257,8 +1257,14 @@ List<RouteBase> get $jobStatusRoutes => [
           ),
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                SummaryDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : SummaryDetailScreen(
+                    id: int.parse(state.pathParameters['id']!)),
           ),
         ],
       ),
@@ -1268,19 +1274,41 @@ List<RouteBase> get $jobStatusRoutes => [
         routes: [
           GoRoute(
             path: ':sourceId',
-            builder: (context, state) => SourceDetailScreen(
-                id: int.parse(state.pathParameters['sourceId']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['sourceId']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : SourceDetailScreen(
+                    id: int.parse(state.pathParameters['sourceId']!)),
             routes: [
               GoRoute(
                 path: 'uploads',
-                builder: (context, state) => UploadListScreen(
-                    sourceId: int.parse(state.pathParameters['sourceId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['sourceId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : UploadListScreen(
+                            sourceId:
+                                int.parse(state.pathParameters['sourceId']!)),
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) => UploadDetailScreen(
-                        id: int.parse(state.pathParameters['id']!),
-                        sourceId: int.parse(state.pathParameters['sourceId']!)),
+                    builder: (context, state) => int.tryParse(
+                                    state.pathParameters['sourceId']!) ==
+                                null ||
+                            int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : UploadDetailScreen(
+                            id: int.parse(state.pathParameters['id']!),
+                            sourceId:
+                                int.parse(state.pathParameters['sourceId']!)),
                   ),
                 ],
               ),
@@ -1294,8 +1322,14 @@ List<RouteBase> get $jobStatusRoutes => [
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                RenderDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : RenderDetailScreen(
+                    id: int.parse(state.pathParameters['id']!)),
           ),
         ],
       ),

@@ -241,8 +241,13 @@ List<RouteBase> get $readOnlyRoutes => [
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                DeltaDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : DeltaDetailScreen(id: int.parse(state.pathParameters['id']!)),
           ),
         ],
       ),

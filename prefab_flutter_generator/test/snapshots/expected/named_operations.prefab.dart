@@ -806,30 +806,63 @@ List<RouteBase> get $namedOperationsRoutes => [
         routes: [
           GoRoute(
             path: ':chargerId',
-            builder: (context, state) => ChargerDetailScreen(
-                id: int.parse(state.pathParameters['chargerId']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['chargerId']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : ChargerDetailScreen(
+                    id: int.parse(state.pathParameters['chargerId']!)),
             routes: [
               GoRoute(
                 path: 'edit',
-                builder: (context, state) => ChargerEditScreen(
-                    id: int.parse(state.pathParameters['chargerId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['chargerId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : ChargerEditScreen(
+                            id: int.parse(state.pathParameters['chargerId']!)),
               ),
               GoRoute(
                 path: 'start',
-                builder: (context, state) => ChargerStartScreen(
-                    id: int.parse(state.pathParameters['chargerId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['chargerId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : ChargerStartScreen(
+                            id: int.parse(state.pathParameters['chargerId']!)),
               ),
               GoRoute(
                 path: 'sessions',
-                builder: (context, state) => SessionListScreen(
-                    chargerId: int.parse(state.pathParameters['chargerId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['chargerId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : SessionListScreen(
+                            chargerId:
+                                int.parse(state.pathParameters['chargerId']!)),
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) => SessionDetailScreen(
-                        id: int.parse(state.pathParameters['id']!),
-                        chargerId:
-                            int.parse(state.pathParameters['chargerId']!)),
+                    builder: (context, state) => int.tryParse(
+                                    state.pathParameters['chargerId']!) ==
+                                null ||
+                            int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : SessionDetailScreen(
+                            id: int.parse(state.pathParameters['id']!),
+                            chargerId:
+                                int.parse(state.pathParameters['chargerId']!)),
                   ),
                 ],
               ),

@@ -355,8 +355,13 @@ List<RouteBase> get $createOnlyRoutes => [
           ),
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                BetaDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : BetaDetailScreen(id: int.parse(state.pathParameters['id']!)),
           ),
         ],
       ),

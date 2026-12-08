@@ -246,8 +246,13 @@ List<RouteBase> get $fieldViewsRoutes => [
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                ItemDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : ItemDetailScreen(id: int.parse(state.pathParameters['id']!)),
           ),
         ],
       ),

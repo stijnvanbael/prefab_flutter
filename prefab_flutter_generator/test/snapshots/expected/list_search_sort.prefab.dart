@@ -247,8 +247,13 @@ List<RouteBase> get $listSearchSortRoutes => [
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                BookDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : BookDetailScreen(id: int.parse(state.pathParameters['id']!)),
           ),
         ],
       ),

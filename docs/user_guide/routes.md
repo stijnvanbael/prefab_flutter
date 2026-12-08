@@ -32,6 +32,14 @@ final router = GoRouter(
 );
 ```
 
+## Invalid ids in a URL
+
+An `int` id (the entity's own or an ancestor's) that does not parse, such as
+`/products/abc` or `/products/2/reviews/abc`, does not throw: the route shows
+`PrefabNotFoundScreen`, which renders `PrefabTheme.notFoundBuilder` (the same
+state as an unknown id). Its back action goes one path segment up. `String`
+ids always parse.
+
 ## Hand-written screens below an entity
 
 Some screens belong to an entity but are too specific to generate: live energy

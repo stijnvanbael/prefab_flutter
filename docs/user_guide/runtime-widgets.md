@@ -13,6 +13,7 @@
 | `PrefabBreadcrumbBar` / `PrefabBreadcrumb` | yes (list and detail screens of entities with two or more ancestors) | Single-line breadcrumb row for `AppBar.bottom` with tappable ancestor steps |
 | `PrefabPaginationBar` / `PrefabPageNotifier` | yes (list screen, via `PrefabPaginationBar.controlled`) | First/previous/next/last page controls |
 | `PrefabPage<T>` | yes (API client, notifier, list screen) | A page of items with total count and page metadata |
+| `PrefabNotFoundScreen` | yes (routes) | Full-screen not-found state of a route whose id does not parse, see [Routes](routes.md) |
 | `PrefabTheme` | yes (list, detail and form screens) | `ThemeExtension` with the layout decisions of generated screens, see [Theming](#theming) |
 | `PrefabNewItemsBanner` | yes (list screen of `@Streaming` entities) | "N new items" banner with a Refresh button |
 | `PrefabJobIndicator` / `PrefabJobBanner` / `PrefabJobState` | yes (list and detail screens of `@JobStatus` entities) | Running, done and failed state of a job: a small indicator for list items, a banner with the failure message for the detail screen |

@@ -96,6 +96,7 @@ class RoutesArtifact extends Artifact {
     _writeRoutesList(entity.libraryManifests, primaryName, buffer);
     return Code(buffer.toString().trim(), imports: {
       Libs.goRouter,
+      Libs.widgets,
       for (final r in detailChildRoutes.values)
         if (r.libraryUri.isNotEmpty) r.libraryUri,
     });
@@ -150,6 +151,19 @@ class RoutesArtifact extends Artifact {
         for (final f in childRoutes.values) ...f(manifest),
       ];
 
+  /// A route builder returning [screen], or the not-found screen when one of
+  /// the int path [params] cannot be parsed.
+  String _builder(List<String> params, String screen) {
+    if (params.isEmpty) return '(context, state) => $screen';
+    final checks = params
+        .map((p) => "int.tryParse(state.pathParameters['$p']!) == null")
+        .join(' || ');
+    return '(context, state) => $checks '
+        '? PrefabNotFoundScreen(onBack: () => context.go('
+        'PrefabNotFoundScreen.parentOf(state.matchedLocation))) '
+        ': $screen';
+  }
+
   // Writes the route tree of one entity: list, create, detail and edit, with
   // the routes of its children inside the detail route.
   void _writeEntityRoute(RouteSpec spec, StringBuffer buffer) {
@@ -166,11 +180,20 @@ class RoutesArtifact extends Artifact {
     final idParam =
         children.isNotEmpty ? '${manifest.entityNameLower}Id' : 'id';
     final id = manifest.parseId("state.pathParameters['$idParam']!");
+    // Int path parameters that must parse, else the route shows not-found.
+    final ancestorParams = [
+      for (final a in manifest.ancestors)
+        if (a.idType == 'int') a.routeParam,
+    ];
+    final detailParams = [
+      ...ancestorParams,
+      if (manifest.idIsInt) idParam,
+    ];
 
     buffer.writeln('GoRoute(');
     buffer.writeln("  path: '${spec.path}',");
     buffer.writeln(
-        '  builder: (context, state) => $constant${entity}ListScreen($args),');
+        '  builder: ${_builder(ancestorParams, "$constant${entity}ListScreen($args)")},');
     buffer.writeln('  routes: [');
 
     // The create route (from the create feature) must precede ':id' so
@@ -180,7 +203,7 @@ class RoutesArtifact extends Artifact {
       buffer.writeln('GoRoute(');
       buffer.writeln("  path: '${r.path}',");
       buffer.writeln(
-          '  builder: (context, state) => $constant${r.className}($args),');
+          '  builder: ${_builder(ancestorParams, "$constant${r.className}($args)")},');
       buffer.writeln('),');
     }
 
@@ -188,7 +211,7 @@ class RoutesArtifact extends Artifact {
     buffer.writeln('GoRoute(');
     buffer.writeln("  path: ':$idParam',");
     buffer.writeln(
-        '  builder: (context, state) => ${entity}DetailScreen(${screenArgs('id: $id')}),');
+        '  builder: ${_builder(detailParams, "${entity}DetailScreen(${screenArgs('id: $id')})")},');
     final screens = [
       for (final r in detailChildRoutes.values)
         if (r.entityName == manifest.entityName) r,
@@ -199,7 +222,7 @@ class RoutesArtifact extends Artifact {
         buffer.writeln('GoRoute(');
         buffer.writeln("  path: '${r.path}',");
         buffer.writeln(
-            '  builder: (context, state) => ${r.className}(${screenArgs('id: $id')}),');
+            '  builder: ${_builder(detailParams, "${r.className}(${screenArgs('id: $id')})")},');
         buffer.writeln('),');
       }
       for (final child in children) {

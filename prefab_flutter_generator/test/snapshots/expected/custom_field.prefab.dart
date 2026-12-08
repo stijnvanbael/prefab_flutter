@@ -555,13 +555,25 @@ List<RouteBase> get $customFieldRoutes => [
           ),
           GoRoute(
             path: ':id',
-            builder: (context, state) => AppThemeDetailScreen(
-                id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : AppThemeDetailScreen(
+                    id: int.parse(state.pathParameters['id']!)),
             routes: [
               GoRoute(
                 path: 'edit',
-                builder: (context, state) => AppThemeEditScreen(
-                    id: int.parse(state.pathParameters['id']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : AppThemeEditScreen(
+                            id: int.parse(state.pathParameters['id']!)),
               ),
             ],
           ),

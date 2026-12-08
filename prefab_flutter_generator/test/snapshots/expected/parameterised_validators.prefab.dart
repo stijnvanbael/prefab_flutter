@@ -705,13 +705,25 @@ List<RouteBase> get $parameterisedValidatorsRoutes => [
           ),
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                AccountDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : AccountDetailScreen(
+                    id: int.parse(state.pathParameters['id']!)),
             routes: [
               GoRoute(
                 path: 'edit',
-                builder: (context, state) => AccountEditScreen(
-                    id: int.parse(state.pathParameters['id']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : AccountEditScreen(
+                            id: int.parse(state.pathParameters['id']!)),
               ),
             ],
           ),
