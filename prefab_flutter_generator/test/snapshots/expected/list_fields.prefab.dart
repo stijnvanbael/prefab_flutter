@@ -667,3 +667,11 @@ List<RouteBase> get $listFieldsRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $listFieldsDestinations => [
+      const PrefabDestination(
+        label: 'Campaign',
+        icon: Icons.folder_outlined,
+        path: '/campaigns',
+      ),
+    ];

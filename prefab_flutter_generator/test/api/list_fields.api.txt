@@ -35,3 +35,4 @@ class CampaignEditScreen extends ConsumerStatefulWidget
   const CampaignEditScreen({super.key, required this.id});
   ConsumerState<CampaignEditScreen> createState();
 List<RouteBase> get $listFieldsRoutes;
+List<PrefabDestination> get $listFieldsDestinations;
