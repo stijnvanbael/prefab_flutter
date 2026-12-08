@@ -12,7 +12,8 @@ import 'breadcrumb_items.dart';
 ///
 /// Each ancestor is a tappable step labelled with the first visible field of
 /// the ancestor, read from the ancestor's detail provider; the last step is
-/// the entity's own title. Contributes to `appBarBottom` of both screens.
+/// the entity's own title (the plural title on the list screen). Contributes
+/// to `appBarBottom` of both screens.
 class BreadcrumbsFeature extends Feature {
   const BreadcrumbsFeature();
 
@@ -26,26 +27,26 @@ class BreadcrumbsFeature extends Feature {
     final m = entity.manifest;
     if (!m.hasBreadcrumbs) return;
     final id = m.entityName;
-    final code = _bottom(m);
     artifacts
         .get<ListScreenArtifact>(ArtifactKind.listScreen, id)
         ?.appBarBottom
-        .add(_name, code);
+        .add(_name, _bottom(m, m.pluralTitle));
     artifacts
         .get<DetailScreenArtifact>(ArtifactKind.detailScreen, id)
         ?.appBarBottom
-        .add(_name, code);
+        .add(_name, _bottom(m, m.title));
   }
 
-  /// The `bottom:` argument of the AppBar of [m].
-  static Code _bottom(EntityManifest m) {
+  /// The `bottom:` argument of the AppBar of [m], ending in [last]: the
+  /// plural title on the list screen, the title on the detail screen.
+  static Code _bottom(EntityManifest m, String last) {
     final lines = <String>[
       'bottom: PrefabBreadcrumbBar(',
       '  items: [',
     ];
     lines.addAll(ancestorBreadcrumbItems(m));
     lines
-      ..add("    const PrefabBreadcrumb(label: '${escapeDartString(m.title)}'),")
+      ..add("    const PrefabBreadcrumb(label: '${escapeDartString(last)}'),")
       ..add('  ],')
       ..add('),');
     return Code(

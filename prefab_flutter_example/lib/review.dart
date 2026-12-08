@@ -7,7 +7,9 @@ import 'rating_widgets.dart';
 part 'review.g.dart';
 
 @JsonSerializable()
-@Entity()
+// PF-84: the list screen says "Customer reviews" instead of the inferred
+// "Reviews"; the detail screen and the forms keep the title "Review".
+@Entity(pluralTitle: 'Customer reviews')
 @Create()
 @Update()
 @Delete()

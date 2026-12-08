@@ -231,13 +231,13 @@ void main() {
       },
     );
 
-    test('AppBar title uses the entity title from @Entity', () async {
+    test('AppBar title uses the plural of the entity title from @Entity', () async {
       await testBuilder(
         listScreenBuilder(BuilderOptions.empty),
         _assets('a', 'lib/product.dart', _productSource),
         outputs: {
           'a|lib/product.list_screen.dart': decodedMatches(
-            contains("const Text('Product')"),
+            contains("const Text('Products')"),
           ),
         },
       );

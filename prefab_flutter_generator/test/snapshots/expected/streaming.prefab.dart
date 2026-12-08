@@ -620,7 +620,7 @@ class DeviceListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Device'),
+        title: const Text('Devices'),
       ),
       body: Column(
         children: [
@@ -682,7 +682,7 @@ class SiteListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Site'),
+        title: const Text('Sites'),
       ),
       body: Column(
         children: [
@@ -733,7 +733,7 @@ class MeasurementListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Measurement'),
+        title: const Text('Measurements'),
       ),
       body: Column(
         children: [

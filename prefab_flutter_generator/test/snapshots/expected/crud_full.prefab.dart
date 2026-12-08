@@ -254,7 +254,7 @@ class AlphaListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Alpha'),
+        title: const Text('Alphas'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Alpha',

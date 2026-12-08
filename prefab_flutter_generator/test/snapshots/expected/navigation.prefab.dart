@@ -701,7 +701,7 @@ class ProductListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Product'),
+        title: const Text('Products'),
       ),
       body: Column(
         children: [
@@ -753,7 +753,7 @@ class ReviewListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Review'),
+        title: const Text('Reviews'),
       ),
       body: Column(
         children: [
@@ -804,7 +804,7 @@ class AuditEntryListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Audit entry'),
+        title: const Text('Audit entries'),
       ),
       body: Column(
         children: [
@@ -855,7 +855,7 @@ class OrderListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Order'),
+        title: const Text('Orders'),
       ),
       body: Column(
         children: [

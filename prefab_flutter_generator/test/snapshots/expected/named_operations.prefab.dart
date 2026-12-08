@@ -455,7 +455,7 @@ class ChargerListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Charger'),
+        title: const Text('Chargers'),
       ),
       body: Column(
         children: [
@@ -520,7 +520,7 @@ class SessionListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Session'),
+        title: const Text('Sessions'),
       ),
       body: Column(
         children: [

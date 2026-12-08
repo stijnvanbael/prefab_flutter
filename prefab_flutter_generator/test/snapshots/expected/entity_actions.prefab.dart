@@ -274,7 +274,7 @@ class AlphaListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Alpha'),
+        title: const Text('Alphas'),
         actions: [
           IconButton(
             icon: const Icon(Icons.download),

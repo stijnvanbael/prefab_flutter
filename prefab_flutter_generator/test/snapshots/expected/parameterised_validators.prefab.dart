@@ -252,7 +252,7 @@ class AccountListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Account'),
+        title: const Text('Accounts'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Account',

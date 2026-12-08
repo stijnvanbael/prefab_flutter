@@ -109,6 +109,10 @@ flutter analyze --fatal-infos
 flutter test
 ```
 
+- Plural titles (PF-84): list screens say "Reports" and "Replies" (inferred from the
+  title) and the breadcrumb of the nested list ends in the plural too; detail screens and forms keep
+  the singular. `Review` sets `@Entity(pluralTitle: 'Customer reviews')` to override the inferred
+  "Reviews" (`test/plural_titles_test.dart`).
 - `lib/main.dart` also has a `LandingScreen` at `/`, the first screen of the live demo: it says the data is a mock and resets on reload (`test/landing_test.dart`).
 - The app shell (PF-83): `createRouter` wraps all routes in `prefabShellRoute`, so every screen has a
   bottom navigation bar on phones and a navigation rail on wider screens. The destinations are the

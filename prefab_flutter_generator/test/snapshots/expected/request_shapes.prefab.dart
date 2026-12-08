@@ -257,7 +257,7 @@ class TicketListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ticket'),
+        title: const Text('Tickets'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Ticket',

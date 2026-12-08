@@ -11,7 +11,8 @@ a class that also has `@Entity`.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
-| `title` | `String?` | no (class name in title case: `ProductOrder` → `Product Order`) | Shown in the AppBar of all generated screens |
+| `title` | `String?` | no (class name in title case: `ProductOrder` → `Product Order`) | Shown in the AppBar of the detail, create and edit screens, and the last breadcrumb of the detail screen |
+| `pluralTitle` | `String?` | no (the plural of `title`, see below: `Product` → `Products`) | Shown in the AppBar of the list screen and the last breadcrumb of the list screen |
 | `path` | `String?` | no (kebab-case plural of the class name: `ProductOrder` → `product-orders`) | URL path segment for routes and the REST endpoint (e.g. `'products'`) |
 | `paged` | `bool` | no (`true`) | Page the list on the server. With `false` the list is requested in one go (no `page`/`size` parameters) and the list screen has no pagination bar |
 
@@ -22,6 +23,14 @@ class Product { ... }
 @Entity(title: 'Product', path: 'products')    // explicit, same result
 class Product { ... }
 ```
+
+The default `pluralTitle` pluralises the last word of the `title` with the same
+rule (`Product Category` → `Product Categories`, `Box` → `Boxes`) and keeps
+its case. Irregular plurals (`Person`) need an explicit `pluralTitle`:
+`@Entity(title: 'Person', pluralTitle: 'People')`. Explicit values are always
+used as given. A list is a collection, so the list screen says "Products"; a
+single entity says "Product". The hand-written `@EntityScreen` keeps its own
+`title`.
 
 The default `path` pluralises the last word of the class name with a small
 rule: consonant + `y` → `ies` (`Category` → `categories`); ending in `s`,

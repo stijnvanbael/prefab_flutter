@@ -210,7 +210,7 @@ class BetaListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Beta'),
+        title: const Text('Betas'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Beta',

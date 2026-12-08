@@ -898,7 +898,7 @@ class SummaryListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Summary'),
+        title: const Text('Summaries'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Summary',
@@ -988,7 +988,7 @@ class SourceListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Source'),
+        title: const Text('Sources'),
       ),
       body: Column(
         children: [
@@ -1040,7 +1040,7 @@ class UploadListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Upload'),
+        title: const Text('Uploads'),
       ),
       body: Column(
         children: [
@@ -1103,7 +1103,7 @@ class RenderListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Render'),
+        title: const Text('Renders'),
       ),
       body: Column(
         children: [

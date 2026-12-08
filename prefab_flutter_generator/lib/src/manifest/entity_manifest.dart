@@ -265,6 +265,10 @@ class EntityManifest {
   /// Human-readable title from [@Entity.title].
   final String title;
 
+  /// Plural of [title] for the list screen and its breadcrumb: the explicit
+  /// [@Entity.pluralTitle], or the plural inferred from [title].
+  final String pluralTitle;
+
   /// URL path segment from [@Entity.path] (e.g. `'products'`).
   final String path;
 
@@ -333,6 +337,7 @@ class EntityManifest {
   EntityManifest({
     required this.entityName,
     required this.title,
+    String? pluralTitle,
     required this.path,
     required this.hasCreate,
     required this.hasUpdate,
@@ -353,7 +358,8 @@ class EntityManifest {
     this.constructorParams,
     this.paged = true,
     this.destination = const DestinationManifest(),
-  }) : entityNameLower = _toLowerCamel(entityName);
+  })  : entityNameLower = _toLowerCamel(entityName),
+        pluralTitle = pluralTitle ?? pluralizeTitle(title);
 
   // ---------------------------------------------------------------------------
   // Convenience accessors used by generators
@@ -593,6 +599,7 @@ class EntityManifest {
     return EntityManifest(
       entityName: element.name!,
       title: title,
+      pluralTitle: viewPluralTitle(viewAnnotation, title),
       path: path,
       hasCreate: hasCreate,
       hasUpdate: hasUpdate,
@@ -867,6 +874,30 @@ class EntityManifest {
     final explicit = view.peek('title');
     if (explicit != null && !explicit.isNull) return explicit.stringValue;
     return defaultTitle(className);
+  }
+
+  /// The `@Entity.pluralTitle` of an entity: the explicit value, or the plural
+  /// of [title] (see [pluralizeTitle]).
+  static String viewPluralTitle(ConstantReader view, String title) {
+    final explicit = view.peek('pluralTitle');
+    if (explicit != null && !explicit.isNull) return explicit.stringValue;
+    return pluralizeTitle(title);
+  }
+
+  /// English plural of an entity [title]. The last word is pluralised:
+  /// consonant + `y` → `ies`; ending in `s`, `x`, `z`, `ch` or `sh` → `es`;
+  /// otherwise `s` is appended. Irregular plurals (`Person`) and titles that
+  /// are not English need an explicit `@Entity.pluralTitle`.
+  static String pluralizeTitle(String title) {
+    final trimmed = title.trimRight();
+    if (trimmed.isEmpty) return title;
+    if (RegExp(r'[b-df-hj-np-tv-z]y$', caseSensitive: false).hasMatch(trimmed)) {
+      return '${trimmed.substring(0, trimmed.length - 1)}ies';
+    }
+    if (RegExp(r'(s|x|z|ch|sh)$', caseSensitive: false).hasMatch(trimmed)) {
+      return '${trimmed}es';
+    }
+    return '${trimmed}s';
   }
 
   /// The title of an entity without an explicit `@Entity.title`.
