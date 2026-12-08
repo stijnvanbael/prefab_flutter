@@ -626,36 +626,79 @@ List<RouteBase> get $entityScreensRoutes => [
         routes: [
           GoRoute(
             path: ':orderId',
-            builder: (context, state) => OrderDetailScreen(
-                id: int.parse(state.pathParameters['orderId']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['orderId']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : OrderDetailScreen(
+                    id: int.parse(state.pathParameters['orderId']!)),
             routes: [
               GoRoute(
                 path: 'edit',
-                builder: (context, state) => OrderEditScreen(
-                    id: int.parse(state.pathParameters['orderId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['orderId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : OrderEditScreen(
+                            id: int.parse(state.pathParameters['orderId']!)),
               ),
               GoRoute(
                 path: 'live',
-                builder: (context, state) => OrderLiveScreen(
-                    id: int.parse(state.pathParameters['orderId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['orderId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : OrderLiveScreen(
+                            id: int.parse(state.pathParameters['orderId']!)),
               ),
               GoRoute(
                 path: 'lines',
-                builder: (context, state) => OrderLineListScreen(
-                    orderId: int.parse(state.pathParameters['orderId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['orderId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : OrderLineListScreen(
+                            orderId:
+                                int.parse(state.pathParameters['orderId']!)),
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) => OrderLineDetailScreen(
-                        id: int.parse(state.pathParameters['id']!),
-                        orderId: int.parse(state.pathParameters['orderId']!)),
-                    routes: [
-                      GoRoute(
-                        path: 'picking',
-                        builder: (context, state) => OrderLinePickingScreen(
+                    builder: (context, state) => int.tryParse(
+                                    state.pathParameters['orderId']!) ==
+                                null ||
+                            int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : OrderLineDetailScreen(
                             id: int.parse(state.pathParameters['id']!),
                             orderId:
                                 int.parse(state.pathParameters['orderId']!)),
+                    routes: [
+                      GoRoute(
+                        path: 'picking',
+                        builder: (context, state) =>
+                            int.tryParse(state.pathParameters['orderId']!) ==
+                                        null ||
+                                    int.tryParse(state.pathParameters['id']!) ==
+                                        null
+                                ? PrefabNotFoundScreen(
+                                    onBack: () => context.go(
+                                        PrefabNotFoundScreen.parentOf(
+                                            state.matchedLocation)))
+                                : OrderLinePickingScreen(
+                                    id: int.parse(state.pathParameters['id']!),
+                                    orderId: int.parse(
+                                        state.pathParameters['orderId']!)),
                       ),
                     ],
                   ),

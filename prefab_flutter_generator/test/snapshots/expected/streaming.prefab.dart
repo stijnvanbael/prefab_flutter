@@ -781,8 +781,14 @@ List<RouteBase> get $streamingRoutes => [
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                DeviceDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : DeviceDetailScreen(
+                    id: int.parse(state.pathParameters['id']!)),
           ),
         ],
       ),
@@ -792,19 +798,40 @@ List<RouteBase> get $streamingRoutes => [
         routes: [
           GoRoute(
             path: ':siteId',
-            builder: (context, state) => SiteDetailScreen(
-                id: int.parse(state.pathParameters['siteId']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['siteId']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : SiteDetailScreen(
+                    id: int.parse(state.pathParameters['siteId']!)),
             routes: [
               GoRoute(
                 path: 'measurements',
-                builder: (context, state) => MeasurementListScreen(
-                    siteId: int.parse(state.pathParameters['siteId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['siteId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : MeasurementListScreen(
+                            siteId: int.parse(state.pathParameters['siteId']!)),
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) => MeasurementDetailScreen(
-                        id: int.parse(state.pathParameters['id']!),
-                        siteId: int.parse(state.pathParameters['siteId']!)),
+                    builder: (context, state) =>
+                        int.tryParse(state.pathParameters['siteId']!) == null ||
+                                int.tryParse(state.pathParameters['id']!) ==
+                                    null
+                            ? PrefabNotFoundScreen(
+                                onBack: () => context.go(
+                                    PrefabNotFoundScreen.parentOf(
+                                        state.matchedLocation)))
+                            : MeasurementDetailScreen(
+                                id: int.parse(state.pathParameters['id']!),
+                                siteId:
+                                    int.parse(state.pathParameters['siteId']!)),
                   ),
                 ],
               ),

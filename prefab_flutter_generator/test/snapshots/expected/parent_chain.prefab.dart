@@ -1369,69 +1369,141 @@ List<RouteBase> get $parentChainRoutes => [
         routes: [
           GoRoute(
             path: ':orderId',
-            builder: (context, state) => OrderDetailScreen(
-                id: int.parse(state.pathParameters['orderId']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['orderId']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : OrderDetailScreen(
+                    id: int.parse(state.pathParameters['orderId']!)),
             routes: [
               GoRoute(
                 path: 'lines',
-                builder: (context, state) => OrderLineListScreen(
-                    orderId: int.parse(state.pathParameters['orderId']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['orderId']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : OrderLineListScreen(
+                            orderId:
+                                int.parse(state.pathParameters['orderId']!)),
                 routes: [
                   GoRoute(
                     path: 'create',
-                    builder: (context, state) => OrderLineCreateScreen(
-                        orderId: int.parse(state.pathParameters['orderId']!)),
+                    builder: (context, state) =>
+                        int.tryParse(state.pathParameters['orderId']!) == null
+                            ? PrefabNotFoundScreen(
+                                onBack: () => context.go(
+                                    PrefabNotFoundScreen.parentOf(
+                                        state.matchedLocation)))
+                            : OrderLineCreateScreen(
+                                orderId: int.parse(
+                                    state.pathParameters['orderId']!)),
                   ),
                   GoRoute(
                     path: ':orderLineId',
-                    builder: (context, state) => OrderLineDetailScreen(
-                        id: int.parse(state.pathParameters['orderLineId']!),
-                        orderId: int.parse(state.pathParameters['orderId']!)),
-                    routes: [
-                      GoRoute(
-                        path: 'edit',
-                        builder: (context, state) => OrderLineEditScreen(
+                    builder: (context, state) => int.tryParse(
+                                    state.pathParameters['orderId']!) ==
+                                null ||
+                            int.tryParse(
+                                    state.pathParameters['orderLineId']!) ==
+                                null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : OrderLineDetailScreen(
                             id: int.parse(state.pathParameters['orderLineId']!),
                             orderId:
                                 int.parse(state.pathParameters['orderId']!)),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) => int.tryParse(
+                                        state.pathParameters['orderId']!) ==
+                                    null ||
+                                int.tryParse(
+                                        state.pathParameters['orderLineId']!) ==
+                                    null
+                            ? PrefabNotFoundScreen(
+                                onBack: () => context.go(
+                                    PrefabNotFoundScreen.parentOf(
+                                        state.matchedLocation)))
+                            : OrderLineEditScreen(
+                                id: int.parse(state.pathParameters['orderLineId']!),
+                                orderId: int.parse(state.pathParameters['orderId']!)),
                       ),
                       GoRoute(
                         path: 'notes',
-                        builder: (context, state) => OrderLineNoteListScreen(
-                            orderId:
-                                int.parse(state.pathParameters['orderId']!),
-                            orderLineId: int.parse(
-                                state.pathParameters['orderLineId']!)),
+                        builder: (context, state) => int.tryParse(
+                                        state.pathParameters['orderId']!) ==
+                                    null ||
+                                int.tryParse(state.pathParameters['orderLineId']!) ==
+                                    null
+                            ? PrefabNotFoundScreen(
+                                onBack: () => context.go(
+                                    PrefabNotFoundScreen.parentOf(
+                                        state.matchedLocation)))
+                            : OrderLineNoteListScreen(
+                                orderId:
+                                    int.parse(state.pathParameters['orderId']!),
+                                orderLineId:
+                                    int.parse(state.pathParameters['orderLineId']!)),
                         routes: [
                           GoRoute(
                             path: 'create',
                             builder: (context, state) =>
-                                OrderLineNoteCreateScreen(
-                                    orderId: int.parse(
-                                        state.pathParameters['orderId']!),
-                                    orderLineId: int.parse(
-                                        state.pathParameters['orderLineId']!)),
+                                int.tryParse(state.pathParameters['orderId']!) ==
+                                            null ||
+                                        int.tryParse(state.pathParameters['orderLineId']!) ==
+                                            null
+                                    ? PrefabNotFoundScreen(
+                                        onBack: () => context.go(
+                                            PrefabNotFoundScreen.parentOf(
+                                                state.matchedLocation)))
+                                    : OrderLineNoteCreateScreen(
+                                        orderId: int.parse(
+                                            state.pathParameters['orderId']!),
+                                        orderLineId:
+                                            int.parse(state.pathParameters['orderLineId']!)),
                           ),
                           GoRoute(
                             path: ':id',
-                            builder: (context, state) =>
-                                OrderLineNoteDetailScreen(
+                            builder: (context, state) => int.tryParse(
+                                            state.pathParameters['orderId']!) ==
+                                        null ||
+                                    int.tryParse(state.pathParameters['orderLineId']!) ==
+                                        null ||
+                                    int.tryParse(state.pathParameters['id']!) ==
+                                        null
+                                ? PrefabNotFoundScreen(
+                                    onBack: () => context.go(
+                                        PrefabNotFoundScreen.parentOf(
+                                            state.matchedLocation)))
+                                : OrderLineNoteDetailScreen(
                                     id: int.parse(state.pathParameters['id']!),
-                                    orderId: int.parse(
-                                        state.pathParameters['orderId']!),
-                                    orderLineId: int.parse(
-                                        state.pathParameters['orderLineId']!)),
+                                    orderId:
+                                        int.parse(state.pathParameters['orderId']!),
+                                    orderLineId: int.parse(state.pathParameters['orderLineId']!)),
                             routes: [
                               GoRoute(
                                 path: 'edit',
-                                builder: (context, state) =>
-                                    OrderLineNoteEditScreen(
-                                        id: int.parse(
-                                            state.pathParameters['id']!),
-                                        orderId: int.parse(
-                                            state.pathParameters['orderId']!),
-                                        orderLineId: int.parse(state
-                                            .pathParameters['orderLineId']!)),
+                                builder: (context, state) => int.tryParse(state
+                                                .pathParameters['orderId']!) ==
+                                            null ||
+                                        int.tryParse(state.pathParameters['orderLineId']!) ==
+                                            null ||
+                                        int.tryParse(state.pathParameters['id']!) ==
+                                            null
+                                    ? PrefabNotFoundScreen(
+                                        onBack: () => context.go(PrefabNotFoundScreen.parentOf(
+                                            state.matchedLocation)))
+                                    : OrderLineNoteEditScreen(
+                                        id: int.parse(state.pathParameters['id']!),
+                                        orderId: int.parse(state.pathParameters['orderId']!),
+                                        orderLineId: int.parse(state.pathParameters['orderLineId']!)),
                               ),
                             ],
                           ),

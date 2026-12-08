@@ -1010,13 +1010,25 @@ List<RouteBase> get $allFieldWidgetsRoutes => [
           ),
           GoRoute(
             path: ':id',
-            builder: (context, state) => WidgetDemoDetailScreen(
-                id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : WidgetDemoDetailScreen(
+                    id: int.parse(state.pathParameters['id']!)),
             routes: [
               GoRoute(
                 path: 'edit',
-                builder: (context, state) => WidgetDemoEditScreen(
-                    id: int.parse(state.pathParameters['id']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : WidgetDemoEditScreen(
+                            id: int.parse(state.pathParameters['id']!)),
               ),
             ],
           ),

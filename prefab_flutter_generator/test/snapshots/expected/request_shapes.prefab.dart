@@ -553,13 +553,25 @@ List<RouteBase> get $requestShapesRoutes => [
           ),
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                TicketDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : TicketDetailScreen(
+                    id: int.parse(state.pathParameters['id']!)),
             routes: [
               GoRoute(
                 path: 'edit',
-                builder: (context, state) => TicketEditScreen(
-                    id: int.parse(state.pathParameters['id']!)),
+                builder: (context, state) =>
+                    int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : TicketEditScreen(
+                            id: int.parse(state.pathParameters['id']!)),
               ),
             ],
           ),

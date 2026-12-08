@@ -321,8 +321,13 @@ List<RouteBase> get $listFiltersRoutes => [
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                NovelDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : NovelDetailScreen(id: int.parse(state.pathParameters['id']!)),
           ),
         ],
       ),

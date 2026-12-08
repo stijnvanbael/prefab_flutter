@@ -398,13 +398,24 @@ List<RouteBase> get $updateDeleteRoutes => [
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                GammaDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : GammaDetailScreen(id: int.parse(state.pathParameters['id']!)),
             routes: [
               GoRoute(
                 path: 'edit',
                 builder: (context, state) =>
-                    GammaEditScreen(id: int.parse(state.pathParameters['id']!)),
+                    int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : GammaEditScreen(
+                            id: int.parse(state.pathParameters['id']!)),
               ),
             ],
           ),

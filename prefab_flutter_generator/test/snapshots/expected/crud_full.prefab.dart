@@ -512,13 +512,24 @@ List<RouteBase> get $crudFullRoutes => [
           ),
           GoRoute(
             path: ':id',
-            builder: (context, state) =>
-                AlphaDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            builder: (context, state) => int.tryParse(
+                        state.pathParameters['id']!) ==
+                    null
+                ? PrefabNotFoundScreen(
+                    onBack: () => context.go(
+                        PrefabNotFoundScreen.parentOf(state.matchedLocation)))
+                : AlphaDetailScreen(id: int.parse(state.pathParameters['id']!)),
             routes: [
               GoRoute(
                 path: 'edit',
                 builder: (context, state) =>
-                    AlphaEditScreen(id: int.parse(state.pathParameters['id']!)),
+                    int.tryParse(state.pathParameters['id']!) == null
+                        ? PrefabNotFoundScreen(
+                            onBack: () => context.go(
+                                PrefabNotFoundScreen.parentOf(
+                                    state.matchedLocation)))
+                        : AlphaEditScreen(
+                            id: int.parse(state.pathParameters['id']!)),
               ),
             ],
           ),
