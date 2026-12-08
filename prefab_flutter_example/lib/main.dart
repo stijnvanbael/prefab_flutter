@@ -14,6 +14,7 @@ import 'suppliers/supplier.prefab.dart';
 GoRouter createRouter({String initialLocation = '/products'}) => GoRouter(
       initialLocation: initialLocation,
       routes: [
+        GoRoute(path: '/', builder: (context, state) => const LandingScreen()),
         ...$productRoutes,
         ...$reviewRoutes,
         ...$replyRoutes,
@@ -29,7 +30,7 @@ void main() => runApp(
           prefabDioProvider.overrideWithValue(createMockDio()),
           prefabBackendProvider.overrideWithValue(exampleBackend),
         ],
-        child: const ExampleApp(),
+        child: const ExampleApp(initialLocation: '/'),
       ),
     );
 
@@ -60,5 +61,47 @@ class _ExampleAppState extends State<ExampleApp> {
               ],
             ),
         routerConfig: _router,
+      );
+}
+
+/// The first screen of the live demo: says that the data is a mock.
+class LandingScreen extends StatelessWidget {
+  const LandingScreen({super.key});
+
+  static const repositoryUrl = 'https://github.com/stijnvanbael/prefab_flutter';
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Prefab Flutter demo')),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Generated user interfaces',
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Every screen in this demo is generated from annotated '
+                    'Dart classes. The data is a mock kept in memory: nothing '
+                    'is saved on a server, and reloading the page resets it.',
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Source code:'),
+                  const SelectableText(repositoryUrl),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: () => context.go('/products'),
+                    child: const Text('Open the demo'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       );
 }

@@ -127,3 +127,6 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      - name: Build web (the live demo must keep building)
+        run: flutter build web --release --base-href /prefab_flutter/

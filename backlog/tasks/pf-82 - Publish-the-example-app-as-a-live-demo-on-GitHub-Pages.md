@@ -1,7 +1,7 @@
 ---
 id: PF-82
 title: Publish the example app as a live demo on GitHub Pages
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07 10:00'
 labels: []
@@ -22,9 +22,14 @@ Notes:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A workflow builds the example for the web and deploys it to GitHub Pages on push to `main` and on manual dispatch
-- [ ] #2 Pull requests build the example for the web (no deploy), so a broken web build fails CI
-- [ ] #3 The demo opens on a landing that says the data is a mock and resets on reload, and links to the repository
-- [ ] #4 `README.md` and `prefab_flutter_example/README.md` link to the live demo; the developer guide documents the one-time Pages setting
+- [x] #1 A workflow builds the example for the web and deploys it to GitHub Pages on push to `main` and on manual dispatch
+- [x] #2 Pull requests build the example for the web (no deploy), so a broken web build fails CI
+- [x] #3 The demo opens on a landing that says the data is a mock and resets on reload, and links to the repository
+- [x] #4 `README.md` and `prefab_flutter_example/README.md` link to the live demo; the developer guide documents the one-time Pages setting
 - [ ] #5 The deployed demo is checked by hand on a phone and a desktop browser; findings become tasks
 <!-- AC:END -->
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented: `.github/workflows/demo.yml` (build + deploy), a web build step in the CI example job, `LandingScreen` at `/` (the demo's initial route; `ExampleApp` keeps `/products` as default for tests), README and developer guide updates.
+#5 is open: it needs the deployed site, which exists only after the owner sets Settings -> Pages -> Source to "GitHub Actions" and this is merged. The task stays In Progress until the manual phone and desktop check is done.
+<!-- SECTION:NOTES:END -->
