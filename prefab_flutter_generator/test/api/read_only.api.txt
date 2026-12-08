@@ -24,3 +24,4 @@ class DeltaListScreen extends ConsumerWidget
   const DeltaListScreen({super.key});
   Widget build(BuildContext context, WidgetRef ref);
 List<RouteBase> get $readOnlyRoutes;
+List<PrefabDestination> get $readOnlyDestinations;

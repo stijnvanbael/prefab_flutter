@@ -32,6 +32,54 @@ final router = GoRouter(
 );
 ```
 
+## App shell
+
+Generated screens are reached by their paths. The app shell puts them behind a
+navigation menu: a bottom `NavigationBar` below 600 logical pixels of width
+(phones) and a `NavigationRail` from there on (tablets and desktops; with
+labels beside the icons from 1200 pixels). Each source file gets a getter with
+one destination per top-level entity, named like the routes getter:
+`product.dart` gives `$productDestinations`, a `List<PrefabDestination>`.
+Nested entities (with `@Parent`) are never destinations; the destination of
+their top-level ancestor stays selected on their screens.
+
+Pass the destinations and routes of all files to `prefabShellRoute` (from
+`prefab_flutter_widgets`):
+
+```dart
+final router = GoRouter(
+  routes: [
+    prefabShellRoute(
+      destinations: [...$productDestinations, ...$customerDestinations],
+      routes: [...$productRoutes, ...$customerRoutes],
+    ),
+  ],
+);
+```
+
+A destination's label is the entity's `title`, its icon `Icons.folder_outlined`
+and its position the order of the list (then sorted by `order`). Change them
+with [`@Destination`](annotations.md#destination-class) (`icon`, `label`,
+`order`), or leave an entity out with `@Destination(enabled: false)`.
+
+- **Hand-written screens join** with a `PrefabDestination(label:, icon:, path:,
+  order:)` in the list: put the screen's route into the shell's `routes` and
+  the destination is selected on its path and every path below it. The
+  destinations of the entities and your own are sorted together by `order`.
+- **Screens leave** by being outside the shell: a route that is not in `routes`
+  (a login or landing screen, for instance) is shown without navigation, as is
+  any location that matches no destination. A destination left out of the
+  list is simply not shown.
+- **Without the shell** the generated routes work as before:
+  `GoRouter(routes: $productRoutes)`. The destinations getter is optional.
+- **Promoted routes** (`$productRoutes` taken over by hand) keep their
+  destinations: the getter is a separate [artifact](promoting.md)
+  (`$productDestinations`) and can be promoted on its own.
+
+`PrefabShell` is the widget behind the route (destinations, current location,
+a selection callback and the child) for apps that build their own router
+setup. The shell shows no navigation with fewer than two destinations.
+
 ## Invalid ids in a URL
 
 An `int` id (the entity's own or an ancestor's) that does not parse, such as

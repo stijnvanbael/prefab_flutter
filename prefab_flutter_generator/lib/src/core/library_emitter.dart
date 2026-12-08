@@ -96,7 +96,8 @@ class LibraryEmitter {
         ArtifactKind.operationScreen =>
           4,
         ArtifactKind.routes => 5,
-        ArtifactKind.breadcrumbs => 6,
+        ArtifactKind.destinations => 6,
+        ArtifactKind.breadcrumbs => 7,
       };
 
   /// The primary names of all artifacts of [entities], promoted or not.

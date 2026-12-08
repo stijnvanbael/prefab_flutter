@@ -27,3 +27,4 @@ class NovelListScreen extends ConsumerWidget
   const NovelListScreen({super.key});
   Widget build(BuildContext context, WidgetRef ref);
 List<RouteBase> get $listFiltersRoutes;
+List<PrefabDestination> get $listFiltersDestinations;

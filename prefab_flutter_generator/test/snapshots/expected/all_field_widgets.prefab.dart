@@ -1035,3 +1035,11 @@ List<RouteBase> get $allFieldWidgetsRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $allFieldWidgetsDestinations => [
+      const PrefabDestination(
+        label: 'Widget Demo',
+        icon: Icons.folder_outlined,
+        path: '/widget-demos',
+      ),
+    ];

@@ -21,5 +21,6 @@ export 'src/widgets/prefab_not_found_screen.dart';
 export 'src/widgets/prefab_new_items_banner.dart';
 export 'src/widgets/prefab_pagination_bar.dart';
 export 'src/widgets/prefab_search_bar.dart';
+export 'src/widgets/prefab_shell.dart';
 export 'src/widgets/prefab_sort_menu.dart';
 export 'src/widgets/prefab_theme.dart';

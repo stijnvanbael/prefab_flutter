@@ -12,11 +12,13 @@ enum ArtifactKind {
   editScreen,
   operationScreen,
   routes,
+  destinations,
   breadcrumbs,
 }
 
 /// Identifies one artifact: its kind and the entity it belongs to (for
-/// [ArtifactKind.routes], which is one per library, the first entity).
+/// [ArtifactKind.routes] and [ArtifactKind.destinations], which are one per
+/// library, the first entity).
 class ArtifactId {
   const ArtifactId(this.kind, this.entity);
 

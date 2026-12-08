@@ -258,3 +258,11 @@ List<RouteBase> get $listSearchSortRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $listSearchSortDestinations => [
+      const PrefabDestination(
+        label: 'Book',
+        icon: Icons.folder_outlined,
+        path: '/books',
+      ),
+    ];

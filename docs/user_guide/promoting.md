@@ -118,6 +118,7 @@ routes (a top-level getter or variable of type `List<RouteBase>`).
 | Create screen | `ProductCreateScreen` | const constructor; ancestor ids |
 | Edit screen | `ProductEditScreen` | `id` and ancestor ids |
 | Routes | `$productRoutes` (`$<file>Routes`) | `List<RouteBase>` getter |
+| Destinations | `$productDestinations` (`$<file>Destinations`) | `List<PrefabDestination>` getter |
 
 The `id` parameter has the type of the entity's id (`int` or `String`).
 

@@ -246,3 +246,11 @@ List<RouteBase> get $minimalEntityRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $minimalEntityDestinations => [
+      const PrefabDestination(
+        label: 'Item',
+        icon: Icons.folder_outlined,
+        path: '/items',
+      ),
+    ];

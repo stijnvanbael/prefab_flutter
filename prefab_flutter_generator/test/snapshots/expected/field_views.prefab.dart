@@ -257,3 +257,11 @@ List<RouteBase> get $fieldViewsRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $fieldViewsDestinations => [
+      const PrefabDestination(
+        label: 'Item',
+        icon: Icons.folder_outlined,
+        path: '/items',
+      ),
+    ];

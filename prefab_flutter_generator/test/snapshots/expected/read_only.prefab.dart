@@ -252,3 +252,11 @@ List<RouteBase> get $readOnlyRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $readOnlyDestinations => [
+      const PrefabDestination(
+        label: 'Delta',
+        icon: Icons.folder_outlined,
+        path: '/deltas',
+      ),
+    ];

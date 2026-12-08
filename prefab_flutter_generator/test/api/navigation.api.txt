@@ -1,0 +1,105 @@
+class ProductApiClient
+  ProductApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<Product>> list( {String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<Product> getById(int id);
+  Future<void> delete(Product product);
+class ReviewApiClient
+  ReviewApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<Review>> list( {required int productId, String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<Review> getById(int id, {required int productId});
+  Future<void> delete(Review review, {required int productId});
+class AuditEntryApiClient
+  AuditEntryApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<AuditEntry>> list( {String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<AuditEntry> getById(int id);
+  Future<void> delete(AuditEntry auditEntry);
+class OrderApiClient
+  OrderApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<Order>> list( {String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<Order> getById(int id);
+  Future<void> delete(Order order);
+final productDetailProvider = FutureProvider.autoDispose.family<Product, int>;
+final productsProvider = AsyncNotifierProvider.autoDispose<ProductsNotifier, PrefabPage<Product>>;
+class ProductsNotifier extends AutoDisposeAsyncNotifier<PrefabPage<Product>>
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<Product>> build();
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+final productApiClientProvider = Provider.autoDispose<ProductApiClient>;
+final reviewDetailProvider = FutureProvider.autoDispose.family<Review, (int, int)>;
+final reviewsProvider = AsyncNotifierProvider.autoDispose.family<ReviewsNotifier, PrefabPage<Review>, int>;
+class ReviewsNotifier extends AutoDisposeFamilyAsyncNotifier<PrefabPage<Review>, int>
+  int get productId;
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<Review>> build(int arg);
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+final reviewApiClientProvider = Provider.autoDispose<ReviewApiClient>;
+final auditEntryDetailProvider = FutureProvider.autoDispose.family<AuditEntry, int>;
+final auditEntrysProvider = AsyncNotifierProvider.autoDispose< AuditEntrysNotifier, PrefabPage<AuditEntry>>;
+class AuditEntrysNotifier extends AutoDisposeAsyncNotifier<PrefabPage<AuditEntry>>
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<AuditEntry>> build();
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+final auditEntryApiClientProvider = Provider.autoDispose<AuditEntryApiClient>;
+final orderDetailProvider = FutureProvider.autoDispose.family<Order, int>;
+final ordersProvider = AsyncNotifierProvider.autoDispose<OrdersNotifier, PrefabPage<Order>>;
+class OrdersNotifier extends AutoDisposeAsyncNotifier<PrefabPage<Order>>
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<Order>> build();
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+final orderApiClientProvider = Provider.autoDispose<OrderApiClient>;
+class ProductDetailScreen extends ConsumerWidget
+  final int id;
+  const ProductDetailScreen({super.key, required this.id});
+  Widget build(BuildContext context, WidgetRef ref);
+class ReviewDetailScreen extends ConsumerWidget
+  final int id;
+  final int productId;
+  const ReviewDetailScreen( {super.key, required this.id, required this.productId});
+  Widget build(BuildContext context, WidgetRef ref);
+class AuditEntryDetailScreen extends ConsumerWidget
+  final int id;
+  const AuditEntryDetailScreen({super.key, required this.id});
+  Widget build(BuildContext context, WidgetRef ref);
+class OrderDetailScreen extends ConsumerWidget
+  final int id;
+  const OrderDetailScreen({super.key, required this.id});
+  Widget build(BuildContext context, WidgetRef ref);
+class ProductListScreen extends ConsumerWidget
+  const ProductListScreen({super.key});
+  Widget build(BuildContext context, WidgetRef ref);
+class ReviewListScreen extends ConsumerWidget
+  final int productId;
+  const ReviewListScreen({super.key, required this.productId});
+  Widget build(BuildContext context, WidgetRef ref);
+class AuditEntryListScreen extends ConsumerWidget
+  const AuditEntryListScreen({super.key});
+  Widget build(BuildContext context, WidgetRef ref);
+class OrderListScreen extends ConsumerWidget
+  const OrderListScreen({super.key});
+  Widget build(BuildContext context, WidgetRef ref);
+List<RouteBase> get $navigationRoutes;
+List<PrefabDestination> get $navigationDestinations;

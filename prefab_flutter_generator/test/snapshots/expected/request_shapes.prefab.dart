@@ -578,3 +578,11 @@ List<RouteBase> get $requestShapesRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $requestShapesDestinations => [
+      const PrefabDestination(
+        label: 'Ticket',
+        icon: Icons.folder_outlined,
+        path: '/tickets',
+      ),
+    ];

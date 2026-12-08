@@ -36,3 +36,4 @@ class AlphaEditScreen extends ConsumerStatefulWidget
   const AlphaEditScreen({super.key, required this.id});
   ConsumerState<AlphaEditScreen> createState();
 List<RouteBase> get $crudFullRoutes;
+List<PrefabDestination> get $crudFullDestinations;

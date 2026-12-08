@@ -107,3 +107,11 @@ flutter test
 ```
 
 - `lib/main.dart` also has a `LandingScreen` at `/`, the first screen of the live demo: it says the data is a mock and resets on reload (`test/landing_test.dart`).
+- The app shell (PF-83): `createRouter` wraps all routes in `prefabShellRoute`, so every screen has a
+  bottom navigation bar on phones and a navigation rail on wider screens. The destinations are the
+  generated `$productDestinations`, `$reportDestinations` and `$supplierDestinations` (one per
+  top-level entity; `Review`, `Reply` and `Contact` are nested and have none) plus the hand-written
+  `aboutDestination` for the landing screen. `Product` sets an icon and label with `@Destination`,
+  `Report` also an `order` (it comes last), `Supplier` uses the defaults
+  (`test/app_shell_test.dart`). `@Destination(enabled: false)` has no entity here: every top-level
+  entity belongs in the menu of the demo; it is covered by the generator tests.

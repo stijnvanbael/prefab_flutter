@@ -14,15 +14,39 @@ import 'suppliers/supplier.prefab.dart';
 GoRouter createRouter({String initialLocation = '/products'}) => GoRouter(
       initialLocation: initialLocation,
       routes: [
-        GoRoute(path: '/', builder: (context, state) => const LandingScreen()),
-        ...$productRoutes,
-        ...$reviewRoutes,
-        ...$replyRoutes,
-        ...$reportRoutes,
-        ...$supplierRoutes,
-        ...$contactRoutes,
+        // The shell shows a navigation bar (phone) or rail (wider screens)
+        // with a destination per top-level entity (PF-83). The destinations
+        // are generated; the app adds its own, hand-written one.
+        prefabShellRoute(
+          destinations: [
+            ...$productDestinations,
+            ...$reportDestinations,
+            ...$supplierDestinations,
+            aboutDestination,
+          ],
+          routes: [
+            GoRoute(
+                path: '/', builder: (context, state) => const LandingScreen()),
+            ...$productRoutes,
+            ...$reviewRoutes,
+            ...$replyRoutes,
+            ...$reportRoutes,
+            ...$supplierRoutes,
+            ...$contactRoutes,
+          ],
+        ),
       ],
     );
+
+/// A hand-written destination of the shell: the landing screen, first in the
+/// menu. Any screen of the app can join the shell like this; a route outside
+/// the shell's `routes` leaves it.
+const aboutDestination = PrefabDestination(
+  label: 'About',
+  icon: Icons.info_outline,
+  path: '/',
+  order: -1,
+);
 
 void main() => runApp(
       ProviderScope(

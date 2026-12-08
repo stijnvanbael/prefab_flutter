@@ -730,3 +730,11 @@ List<RouteBase> get $parameterisedValidatorsRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $parameterisedValidatorsDestinations => [
+      const PrefabDestination(
+        label: 'Account',
+        icon: Icons.folder_outlined,
+        path: '/accounts',
+      ),
+    ];

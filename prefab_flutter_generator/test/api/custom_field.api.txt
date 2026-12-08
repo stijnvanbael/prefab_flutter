@@ -35,3 +35,4 @@ class AppThemeEditScreen extends ConsumerStatefulWidget
   const AppThemeEditScreen({super.key, required this.id});
   ConsumerState<AppThemeEditScreen> createState();
 List<RouteBase> get $customFieldRoutes;
+List<PrefabDestination> get $customFieldDestinations;

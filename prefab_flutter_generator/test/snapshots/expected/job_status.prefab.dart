@@ -1334,3 +1334,21 @@ List<RouteBase> get $jobStatusRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $jobStatusDestinations => [
+      const PrefabDestination(
+        label: 'Summary',
+        icon: Icons.folder_outlined,
+        path: '/summaries',
+      ),
+      const PrefabDestination(
+        label: 'Source',
+        icon: Icons.folder_outlined,
+        path: '/sources',
+      ),
+      const PrefabDestination(
+        label: 'Render',
+        icon: Icons.folder_outlined,
+        path: '/renders',
+      ),
+    ];

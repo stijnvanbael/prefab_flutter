@@ -422,3 +422,11 @@ List<RouteBase> get $updateDeleteRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $updateDeleteDestinations => [
+      const PrefabDestination(
+        label: 'Gamma',
+        icon: Icons.folder_outlined,
+        path: '/gammas',
+      ),
+    ];

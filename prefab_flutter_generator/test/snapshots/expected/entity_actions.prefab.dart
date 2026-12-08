@@ -494,3 +494,11 @@ List<RouteBase> get $entityActionsRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $entityActionsDestinations => [
+      const PrefabDestination(
+        label: 'Alpha',
+        icon: Icons.folder_outlined,
+        path: '/alphas',
+      ),
+    ];

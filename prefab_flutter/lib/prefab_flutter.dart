@@ -6,6 +6,7 @@ library prefab_flutter;
 
 export 'src/annotations/create.dart';
 export 'src/annotations/delete.dart';
+export 'src/annotations/destination.dart';
 export 'src/annotations/entity.dart';
 export 'src/annotations/entity_action.dart';
 export 'src/annotations/entity_screen.dart';

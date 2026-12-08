@@ -139,6 +139,11 @@ void main() => runApp(
     );
 ```
 
+To get a navigation bar (phones) or rail (wider screens) with one destination per
+top-level entity, wrap the routes in `prefabShellRoute(destinations:
+$productDestinations, routes: $productRoutes)`; see
+[Routes](docs/user_guide/routes.md#app-shell).
+
 Generated API clients read their Dio instance from `prefabDioProvider`
 (exported by `prefab_flutter_widgets`). Override it in the root `ProviderScope`
 to set the base URL, authentication and interceptors; see

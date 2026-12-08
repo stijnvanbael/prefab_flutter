@@ -40,6 +40,7 @@ String? checkPromotedSignature(ArtifactKind kind, String name,
               '${key == null ? '' : ' (a family keyed by the ancestor ids)'}');
     case ArtifactKind.routes:
       return _routes(name, shape);
+    case ArtifactKind.destinations:
     case ArtifactKind.breadcrumbs:
       return null;
   }

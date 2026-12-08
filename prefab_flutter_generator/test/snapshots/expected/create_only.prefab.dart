@@ -366,3 +366,11 @@ List<RouteBase> get $createOnlyRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $createOnlyDestinations => [
+      const PrefabDestination(
+        label: 'Beta',
+        icon: Icons.folder_outlined,
+        path: '/betas',
+      ),
+    ];

@@ -35,3 +35,4 @@ class AccountEditScreen extends ConsumerStatefulWidget
   const AccountEditScreen({super.key, required this.id});
   ConsumerState<AccountEditScreen> createState();
 List<RouteBase> get $parameterisedValidatorsRoutes;
+List<PrefabDestination> get $parameterisedValidatorsDestinations;

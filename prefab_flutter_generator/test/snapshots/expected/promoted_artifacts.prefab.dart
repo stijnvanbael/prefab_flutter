@@ -12,6 +12,8 @@
 // **************************************************************************
 
 import 'package:a/hand_written.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:prefab_flutter_widgets/prefab_flutter_widgets.dart';
 
 export 'package:a/hand_written.dart'
     show
@@ -24,3 +26,11 @@ export 'package:a/hand_written.dart'
         alphaApiClientProvider,
         alphaDetailProvider,
         alphasProvider;
+
+List<PrefabDestination> get $promotedArtifactsDestinations => [
+      const PrefabDestination(
+        label: 'Alpha',
+        icon: Icons.folder_outlined,
+        path: '/alphas',
+      ),
+    ];
