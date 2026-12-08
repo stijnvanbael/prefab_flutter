@@ -14,6 +14,14 @@ class Entity {
   /// to the class name in title case (`ProductOrder` → `Product Order`).
   final String? title;
 
+  /// Plural of [title], shown in the AppBar and breadcrumb of the list
+  /// screen (the detail screen and the forms use [title]). Inferred from the
+  /// title: consonant + `y` → `ies` (`Category` → `Categories`); ending in
+  /// `s`, `x`, `z`, `ch` or `sh` → `es` (`Box` → `Boxes`); otherwise `s` is
+  /// appended (`Product` → `Products`). Irregular plurals (`Person`) need
+  /// this parameter.
+  final String? pluralTitle;
+
   /// URL path segment used for routing. Defaults to the kebab-case plural of
   /// the class name: `ProductOrder` → `product-orders`. The last word is
   /// pluralised with a small rule: consonant + `y` → `ies` (`Category` →
@@ -27,5 +35,5 @@ class Entity {
   /// with `false` the list is requested in one go and has no pagination bar.
   final bool paged;
 
-  const Entity({this.title, this.path, this.paged = true});
+  const Entity({this.title, this.pluralTitle, this.path, this.paged = true});
 }

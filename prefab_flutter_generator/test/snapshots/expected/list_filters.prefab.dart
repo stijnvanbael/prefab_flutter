@@ -231,7 +231,7 @@ class NovelListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Novel'),
+        title: const Text('Novels'),
       ),
       body: Column(
         children: [

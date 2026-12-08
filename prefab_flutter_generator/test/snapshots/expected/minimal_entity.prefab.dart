@@ -188,7 +188,7 @@ class ItemListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Item'),
+        title: const Text('Items'),
       ),
       body: Column(
         children: [

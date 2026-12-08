@@ -284,7 +284,7 @@ class WidgetDemoListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Widget Demo'),
+        title: const Text('Widget Demos'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Widget Demo',

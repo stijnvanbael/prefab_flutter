@@ -177,7 +177,7 @@ class BookListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Book'),
+        title: const Text('Books'),
         actions: [
           PrefabSortMenu<Book>(
             options: const [

@@ -68,6 +68,9 @@ list or extend it in this record first.
    argument name.
 3. **`title` heads a screen; `label` names something inside one.** Entities
    and entity screens have a `title`; fields and actions have a `label`.
+   An entity also has a `pluralTitle`, the plural of its `title`, for the
+   screens that show the collection (the list screen); inferred from the
+   title unless set.
 4. **`on:` says where something appears**, as a `Set<Place>`. There is no
    other parameter for visibility inside the screens. (`@Destination.enabled`
    is not one: it says whether the entity is in the app shell at all.)

@@ -81,7 +81,7 @@ through the generated code. With `OrderLineNote` (`@Parent(OrderLine)`),
   show a breadcrumb row in the AppBar (`PrefabBreadcrumbBar`): one tappable
   step per ancestor, labelled with the ancestor's first visible `@Field` value
   (from the ancestor's detail provider, `…` while loading), followed by the
-  entity's own title. Tapping a step navigates to that ancestor's detail
+  entity's own `title` (the `pluralTitle` on the list screen). Tapping a step navigates to that ancestor's detail
   screen. Ancestors declared in another file need that file's `.prefab.dart`
   to be importable from the entity's generated file (it is imported
   automatically).

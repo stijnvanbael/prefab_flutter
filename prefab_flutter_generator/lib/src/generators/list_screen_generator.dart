@@ -181,7 +181,7 @@ class ListScreenArtifact extends Artifact {
     buffer.writeln('    final prefabTheme = PrefabTheme.of(context);');
     buffer.writeln('    return Scaffold(');
     buffer.writeln('      appBar: AppBar(');
-    buffer.writeln("        title: const Text('${manifest.title}'),");
+    buffer.writeln("        title: const Text('${manifest.pluralTitle}'),");
     if (!appBarBottom.isEmpty) buffer.writeln(appBarBottom.render(8));
     if (!appBarActions.isEmpty) {
       buffer.writeln('        actions: [');

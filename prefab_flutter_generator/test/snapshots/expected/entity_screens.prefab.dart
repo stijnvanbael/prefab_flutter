@@ -405,7 +405,7 @@ class OrderListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Order'),
+        title: const Text('Orders'),
       ),
       body: Column(
         children: [
@@ -463,7 +463,7 @@ class OrderLineListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Order Line'),
+        title: const Text('Order Lines'),
       ),
       body: Column(
         children: [

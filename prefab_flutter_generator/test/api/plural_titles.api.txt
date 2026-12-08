@@ -1,0 +1,111 @@
+class CategoryApiClient
+  CategoryApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<Category>> list( {String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<Category> getById(int id);
+  Future<void> delete(Category category);
+class PersonApiClient
+  PersonApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<Person>> list( {String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<Person> getById(int id);
+  Future<void> delete(Person person);
+class TaskApiClient
+  TaskApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<Task>> list( {required int personId, String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<Task> getById(int id, {required int personId});
+  Future<void> delete(Task task, {required int personId});
+class TaskNoteApiClient
+  TaskNoteApiClient(this._dio, [this._adapter = const PrefabBackend()]);
+  Future<PrefabPage<TaskNote>> list( {required int personId, required int taskId, String? search, String? sort, bool descending = false, int page = 0, int? pageSize});
+  Future<TaskNote> getById(int id, {required int personId, required int taskId});
+  Future<void> delete(TaskNote taskNote, {required int personId, required int taskId});
+final categoryDetailProvider = FutureProvider.autoDispose.family<Category, int>;
+final categorysProvider = AsyncNotifierProvider.autoDispose<CategorysNotifier, PrefabPage<Category>>;
+class CategorysNotifier extends AutoDisposeAsyncNotifier<PrefabPage<Category>>
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<Category>> build();
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+final categoryApiClientProvider = Provider.autoDispose<CategoryApiClient>;
+final personDetailProvider = FutureProvider.autoDispose.family<Person, int>;
+final personsProvider = AsyncNotifierProvider.autoDispose<PersonsNotifier, PrefabPage<Person>>;
+class PersonsNotifier extends AutoDisposeAsyncNotifier<PrefabPage<Person>>
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<Person>> build();
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+final personApiClientProvider = Provider.autoDispose<PersonApiClient>;
+final taskDetailProvider = FutureProvider.autoDispose.family<Task, (int, int)>;
+final tasksProvider = AsyncNotifierProvider.autoDispose.family<TasksNotifier, PrefabPage<Task>, int>;
+class TasksNotifier extends AutoDisposeFamilyAsyncNotifier<PrefabPage<Task>, int>
+  int get personId;
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<Task>> build(int arg);
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+final taskApiClientProvider = Provider.autoDispose<TaskApiClient>;
+final taskNoteDetailProvider = FutureProvider.autoDispose.family<TaskNote, (int, int, int)>;
+final taskNotesProvider = AsyncNotifierProvider.autoDispose.family<TaskNotesNotifier, PrefabPage<TaskNote>, (int, int)>;
+class TaskNotesNotifier extends AutoDisposeFamilyAsyncNotifier<PrefabPage<TaskNote>, (int, int)>
+  int get personId;
+  int get taskId;
+  String get search;
+  String? get sort;
+  bool get descending;
+  int get page;
+  Future<PrefabPage<TaskNote>> build((int, int) arg);
+  void setSearch(String query);
+  Future<void> setSort(String? field, {bool descending = false});
+  Future<void> goToPage(int page);
+  Future<void> setPageSize(int pageSize);
+final taskNoteApiClientProvider = Provider.autoDispose<TaskNoteApiClient>;
+class CategoryDetailScreen extends ConsumerWidget
+  final int id;
+  const CategoryDetailScreen({super.key, required this.id});
+  Widget build(BuildContext context, WidgetRef ref);
+class PersonDetailScreen extends ConsumerWidget
+  final int id;
+  const PersonDetailScreen({super.key, required this.id});
+  Widget build(BuildContext context, WidgetRef ref);
+class TaskDetailScreen extends ConsumerWidget
+  final int id;
+  final int personId;
+  const TaskDetailScreen({super.key, required this.id, required this.personId});
+  Widget build(BuildContext context, WidgetRef ref);
+class TaskNoteDetailScreen extends ConsumerWidget
+  final int id;
+  final int personId;
+  final int taskId;
+  const TaskNoteDetailScreen( {super.key, required this.id, required this.personId, required this.taskId});
+  Widget build(BuildContext context, WidgetRef ref);
+class CategoryListScreen extends ConsumerWidget
+  const CategoryListScreen({super.key});
+  Widget build(BuildContext context, WidgetRef ref);
+class PersonListScreen extends ConsumerWidget
+  const PersonListScreen({super.key});
+  Widget build(BuildContext context, WidgetRef ref);
+class TaskListScreen extends ConsumerWidget
+  final int personId;
+  const TaskListScreen({super.key, required this.personId});
+  Widget build(BuildContext context, WidgetRef ref);
+class TaskNoteListScreen extends ConsumerWidget
+  final int personId;
+  final int taskId;
+  const TaskNoteListScreen( {super.key, required this.personId, required this.taskId});
+  Widget build(BuildContext context, WidgetRef ref);
+List<RouteBase> get $pluralTitlesRoutes;
+List<PrefabDestination> get $pluralTitlesDestinations;

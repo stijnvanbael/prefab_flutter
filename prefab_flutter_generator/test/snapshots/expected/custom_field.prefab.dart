@@ -240,7 +240,7 @@ class AppThemeListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Theme'),
+        title: const Text('Themes'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Theme',

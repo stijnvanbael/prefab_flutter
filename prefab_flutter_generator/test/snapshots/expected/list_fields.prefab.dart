@@ -262,7 +262,7 @@ class CampaignListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Campaign'),
+        title: const Text('Campaigns'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Campaign',

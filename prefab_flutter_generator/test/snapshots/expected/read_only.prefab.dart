@@ -194,7 +194,7 @@ class DeltaListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Delta'),
+        title: const Text('Deltas'),
       ),
       body: Column(
         children: [

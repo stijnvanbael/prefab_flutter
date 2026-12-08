@@ -238,7 +238,7 @@ class GammaListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gamma'),
+        title: const Text('Gammas'),
       ),
       body: Column(
         children: [

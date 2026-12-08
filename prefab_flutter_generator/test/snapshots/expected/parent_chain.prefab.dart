@@ -726,7 +726,7 @@ class OrderListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Order'),
+        title: const Text('Orders'),
       ),
       body: Column(
         children: [
@@ -778,7 +778,7 @@ class OrderLineListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Order Line'),
+        title: const Text('Order Lines'),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Create Order Line',
@@ -843,7 +843,7 @@ class OrderLineNoteListScreen extends ConsumerWidget {
     final prefabTheme = PrefabTheme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Note'),
+        title: const Text('Notes'),
         bottom: PrefabBreadcrumbBar(
           items: [
             PrefabBreadcrumb(
@@ -864,7 +864,7 @@ class OrderLineNoteListScreen extends ConsumerWidget {
                   '…',
               onTap: () => context.go('/orders/$orderId/lines/$orderLineId'),
             ),
-            const PrefabBreadcrumb(label: 'Note'),
+            const PrefabBreadcrumb(label: 'Notes'),
           ],
         ),
       ),
