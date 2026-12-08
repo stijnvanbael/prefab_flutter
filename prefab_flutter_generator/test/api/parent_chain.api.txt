@@ -113,3 +113,4 @@ class OrderLineNoteEditScreen extends ConsumerStatefulWidget
   const OrderLineNoteEditScreen( {super.key, required this.id, required this.orderId, required this.orderLineId});
   ConsumerState<OrderLineNoteEditScreen> createState();
 List<RouteBase> get $parentChainRoutes;
+List<PrefabDestination> get $parentChainDestinations;

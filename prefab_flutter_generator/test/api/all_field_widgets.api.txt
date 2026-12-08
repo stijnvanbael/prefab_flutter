@@ -35,3 +35,4 @@ class WidgetDemoEditScreen extends ConsumerStatefulWidget
   const WidgetDemoEditScreen({super.key, required this.id});
   ConsumerState<WidgetDemoEditScreen> createState();
 List<RouteBase> get $allFieldWidgetsRoutes;
+List<PrefabDestination> get $allFieldWidgetsDestinations;

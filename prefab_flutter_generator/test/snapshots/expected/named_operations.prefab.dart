@@ -871,3 +871,11 @@ List<RouteBase> get $namedOperationsRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $namedOperationsDestinations => [
+      const PrefabDestination(
+        label: 'Charger',
+        icon: Icons.folder_outlined,
+        path: '/chargers',
+      ),
+    ];

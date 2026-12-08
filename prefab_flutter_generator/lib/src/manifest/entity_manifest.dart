@@ -8,6 +8,7 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:prefab_flutter/prefab_flutter.dart';
 import 'package:source_gen/source_gen.dart';
 
+import 'destination_manifest.dart';
 import 'field_manifest.dart';
 
 final _createChecker = TypeChecker.typeNamed(Create, inPackage: 'prefab_flutter');
@@ -326,6 +327,9 @@ class EntityManifest {
   /// Whether the list is paged server-side ([@Entity.paged]).
   final bool paged;
 
+  /// The entity's navigation destination (`@Destination`).
+  final DestinationManifest destination;
+
   EntityManifest({
     required this.entityName,
     required this.title,
@@ -348,6 +352,7 @@ class EntityManifest {
     this.ancestors = const [],
     this.constructorParams,
     this.paged = true,
+    this.destination = const DestinationManifest(),
   }) : entityNameLower = _toLowerCamel(entityName);
 
   // ---------------------------------------------------------------------------
@@ -602,6 +607,7 @@ class EntityManifest {
       versionJsonName:
           versionField == null ? null : _readJsonName(versionField, fieldRename),
       paged: paged,
+      destination: DestinationManifest.from(element),
       parentEntityName: parentElement?.name,
       parentPath: parentPath,
       parentTitle: parentTitle,

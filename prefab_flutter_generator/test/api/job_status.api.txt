@@ -111,3 +111,4 @@ class SummaryCreateScreen extends ConsumerStatefulWidget
   const SummaryCreateScreen({super.key});
   ConsumerState<SummaryCreateScreen> createState();
 List<RouteBase> get $jobStatusRoutes;
+List<PrefabDestination> get $jobStatusDestinations;

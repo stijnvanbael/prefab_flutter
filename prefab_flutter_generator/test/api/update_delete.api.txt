@@ -31,3 +31,4 @@ class GammaEditScreen extends ConsumerStatefulWidget
   const GammaEditScreen({super.key, required this.id});
   ConsumerState<GammaEditScreen> createState();
 List<RouteBase> get $updateDeleteRoutes;
+List<PrefabDestination> get $updateDeleteDestinations;

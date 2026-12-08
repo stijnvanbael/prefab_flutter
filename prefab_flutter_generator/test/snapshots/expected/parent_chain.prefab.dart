@@ -1518,3 +1518,11 @@ List<RouteBase> get $parentChainRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $parentChainDestinations => [
+      const PrefabDestination(
+        label: 'Order',
+        icon: Icons.folder_outlined,
+        path: '/orders',
+      ),
+    ];

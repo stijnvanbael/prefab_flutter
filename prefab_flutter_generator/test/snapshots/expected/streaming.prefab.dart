@@ -840,3 +840,16 @@ List<RouteBase> get $streamingRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $streamingDestinations => [
+      const PrefabDestination(
+        label: 'Device',
+        icon: Icons.folder_outlined,
+        path: '/devices',
+      ),
+      const PrefabDestination(
+        label: 'Site',
+        icon: Icons.folder_outlined,
+        path: '/sites',
+      ),
+    ];

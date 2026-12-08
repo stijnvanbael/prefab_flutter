@@ -44,6 +44,7 @@ prefab_flutter_generator/
     breadcrumbs/                    #   breadcrumb row of deeply nested screens
     entity_screens/                 #   @EntityScreen: hand-written child screens
     list_query/                     #   search, sort and pagination
+    navigation/                     #   @Destination: DestinationsArtifact, the app shell's destinations
     nested_resources/               #   @Parent: ancestor ids, nested routes, links to child lists
   lib/src/generators/               # the artifacts, one file per output kind
     api_client_generator.dart       #   ApiClientArtifact

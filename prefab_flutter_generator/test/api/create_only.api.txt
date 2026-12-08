@@ -29,3 +29,4 @@ class BetaCreateScreen extends ConsumerStatefulWidget
   const BetaCreateScreen({super.key});
   ConsumerState<BetaCreateScreen> createState();
 List<RouteBase> get $createOnlyRoutes;
+List<PrefabDestination> get $createOnlyDestinations;

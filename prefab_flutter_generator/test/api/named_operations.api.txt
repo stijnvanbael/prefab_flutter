@@ -68,3 +68,4 @@ class ChargerEditScreen extends ConsumerStatefulWidget
   const ChargerEditScreen({super.key, required this.id});
   ConsumerState<ChargerEditScreen> createState();
 List<RouteBase> get $namedOperationsRoutes;
+List<PrefabDestination> get $namedOperationsDestinations;

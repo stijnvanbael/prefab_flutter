@@ -58,5 +58,6 @@ class OrderEditScreen extends ConsumerStatefulWidget
   const OrderEditScreen({super.key, required this.id});
   ConsumerState<OrderEditScreen> createState();
 List<RouteBase> get $entityScreensRoutes;
+List<PrefabDestination> get $entityScreensDestinations;
 PrefabBreadcrumbBar orderBreadcrumbs(BuildContext context, WidgetRef ref, {required String title, required int id});
 PrefabBreadcrumbBar orderLineBreadcrumbs(BuildContext context, WidgetRef ref, {required String title, required int id, required int orderId});

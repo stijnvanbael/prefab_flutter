@@ -14,6 +14,8 @@ enum ReportStatus { queued, running, done, failed }
 /// refresh every two seconds until the job is final.
 @JsonSerializable()
 @Entity(title: 'Report', path: 'reports')
+// Sorted after the destinations without an order (PF-83).
+@Destination(icon: 'assessment', label: 'Reports', order: 1)
 @Create()
 @Delete()
 // Starts the job again; a list item then opens the report, which shows it

@@ -9,6 +9,7 @@ import 'field_widgets/field_widgets_feature.dart';
 import 'filters/filters_feature.dart';
 import 'job_status/job_status_feature.dart';
 import 'list_query/list_query_feature.dart';
+import 'navigation/navigation_feature.dart';
 import 'nested_resources/nested_resources_feature.dart';
 import 'nullable_fields/nullable_fields_feature.dart';
 import 'operations/operations_feature.dart';
@@ -32,6 +33,7 @@ const registeredFeatures = <Feature>[
   FiltersFeature(),
   JobStatusFeature(),
   ListQueryFeature(),
+  NavigationFeature(),
   NestedResourcesFeature(),
   NullableFieldsFeature(),
   OperationsFeature(),

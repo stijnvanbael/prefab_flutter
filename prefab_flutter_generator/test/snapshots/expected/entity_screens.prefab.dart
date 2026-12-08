@@ -710,6 +710,14 @@ List<RouteBase> get $entityScreensRoutes => [
       ),
     ];
 
+List<PrefabDestination> get $entityScreensDestinations => [
+      const PrefabDestination(
+        label: 'Order',
+        icon: Icons.folder_outlined,
+        path: '/orders',
+      ),
+    ];
+
 /// The breadcrumb bar for hand-written screens of Order: its
 /// ancestors, the Order and [title]. Use it as `AppBar.bottom`.
 PrefabBreadcrumbBar orderBreadcrumbs(BuildContext context, WidgetRef ref,

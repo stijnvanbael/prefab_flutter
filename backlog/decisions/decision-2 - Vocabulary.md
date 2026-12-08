@@ -47,6 +47,7 @@ list or extend it in this record first.
 | **Action** | A hand-written function started from a generated screen. | `@EntityAction` |
 | **Field widget** | The input a form uses for a field. | `FieldWidget`, `FormOptions.widget` |
 | **Builder** | A hand-written widget constructor or function that replaces a generated widget. | `FormOptions.builder`, `Field.displayBuilder`, `PrefabTheme` builders |
+| **Destination** | An entry of the app shell's navigation: one top-level entity, or one hand-written screen. | `@Destination`, `PrefabDestination`, `$productDestinations` |
 | **Scaffold** | To write annotated entity classes once from an OpenAPI document. The developer owns the files afterwards and the command never overwrites them. | `dart run prefab_flutter_generator:scaffold` |
 | **Validator** | A rule a form checks before it saves. | `Validator` |
 | **Artifact** | One generated top-level declaration (a screen, provider, API client or route). | The name passed to `@Promoted` and `promote` |
@@ -67,7 +68,8 @@ list or extend it in this record first.
 3. **`title` heads a screen; `label` names something inside one.** Entities
    and entity screens have a `title`; fields and actions have a `label`.
 4. **`on:` says where something appears**, as a `Set<Place>`. There is no
-   other parameter for visibility.
+   other parameter for visibility inside the screens. (`@Destination.enabled`
+   is not one: it says whether the entity is in the app shell at all.)
 5. **Code says the operation; the user interface says what the user does.**
    Annotations, API client methods and notifier methods say `create`,
    `update`, `delete`. Screens, routes and button texts say Create, Edit and

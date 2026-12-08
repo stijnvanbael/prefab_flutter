@@ -22,3 +22,4 @@ class BookListScreen extends ConsumerWidget
   const BookListScreen({super.key});
   Widget build(BuildContext context, WidgetRef ref);
 List<RouteBase> get $listSearchSortRoutes;
+List<PrefabDestination> get $listSearchSortDestinations;

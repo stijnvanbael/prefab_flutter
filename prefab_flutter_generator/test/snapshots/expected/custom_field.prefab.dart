@@ -580,3 +580,11 @@ List<RouteBase> get $customFieldRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $customFieldDestinations => [
+      const PrefabDestination(
+        label: 'Theme',
+        icon: Icons.folder_outlined,
+        path: '/themes',
+      ),
+    ];

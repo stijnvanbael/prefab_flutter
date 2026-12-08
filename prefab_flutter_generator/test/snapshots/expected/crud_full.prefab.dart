@@ -536,3 +536,11 @@ List<RouteBase> get $crudFullRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $crudFullDestinations => [
+      const PrefabDestination(
+        label: 'Alpha',
+        icon: Icons.folder_outlined,
+        path: '/alphas',
+      ),
+    ];

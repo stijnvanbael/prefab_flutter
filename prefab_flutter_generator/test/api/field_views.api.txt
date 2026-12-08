@@ -24,3 +24,4 @@ class ItemListScreen extends ConsumerWidget
   const ItemListScreen({super.key});
   Widget build(BuildContext context, WidgetRef ref);
 List<RouteBase> get $fieldViewsRoutes;
+List<PrefabDestination> get $fieldViewsDestinations;

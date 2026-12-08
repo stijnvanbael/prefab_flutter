@@ -332,3 +332,11 @@ List<RouteBase> get $listFiltersRoutes => [
         ],
       ),
     ];
+
+List<PrefabDestination> get $listFiltersDestinations => [
+      const PrefabDestination(
+        label: 'Novel',
+        icon: Icons.folder_outlined,
+        path: '/novels',
+      ),
+    ];

@@ -26,6 +26,8 @@ class DiscountParameters {
 
 @JsonSerializable()
 @Entity(title: 'Product', path: 'products')
+// The first destination of the app shell (PF-83).
+@Destination(icon: 'inventory_2', label: 'Products')
 @Create()
 @Update()
 @Delete()

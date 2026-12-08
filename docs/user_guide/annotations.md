@@ -32,6 +32,33 @@ always used as given.
 The entity needs an identifier: a field annotated with [`@Id`](#id-field) or,
 failing that, a field named `id`. See [`@Id`](#id-field).
 
+### `@Destination` (class)
+
+Configures the entry of an entity in the [app shell](routes.md#app-shell). Every
+top-level entity (one without `@Parent`) is a destination without it; add
+`@Destination` only to change that.
+
+| Parameter | Type | Required | Meaning |
+|---|---|---|---|
+| `icon` | `String?` | no (`'folder_outlined'`) | Name of a member of Flutter's `Icons` class, as a string (`'inventory_2'` for `Icons.inventory_2`) |
+| `label` | `String?` | no (the entity's `title`) | Text of the destination |
+| `order` | `int` | no (`0`) | Destinations are sorted by `order`; equal orders keep the order the app lists them in |
+| `enabled` | `bool` | no (`true`) | With `false` the entity is left out of the shell; its routes still work |
+
+```dart
+@Entity()
+@Destination(icon: 'inventory_2', label: 'Products', order: 1)
+class Product { ... }
+
+@Entity()
+@Destination(enabled: false)   // reachable by its routes, not in the menu
+class AuditEntry { ... }
+```
+
+A name that is not a lower-case member name (`'Not An Icon'`) fails the build.
+`@Destination` on a nested entity has no effect: nested entities are never
+destinations.
+
 ### `@Id` (field)
 
 Marks the field that holds the entity's identifier. When no field carries

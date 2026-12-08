@@ -35,3 +35,4 @@ class TicketEditScreen extends ConsumerStatefulWidget
   const TicketEditScreen({super.key, required this.id});
   ConsumerState<TicketEditScreen> createState();
 List<RouteBase> get $requestShapesRoutes;
+List<PrefabDestination> get $requestShapesDestinations;
