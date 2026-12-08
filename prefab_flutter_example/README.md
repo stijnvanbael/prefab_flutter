@@ -48,9 +48,12 @@ entities and an in-memory mock backend, so no server is needed.
   `dart run prefab_flutter_generator:scaffold openapi/suppliers.json --out lib/suppliers` wrote
   from it, unchanged: a `Supplier` (validators from `minLength`, `format: email`, a create-only
   VAT number, a server-set `createdAt`, an enum with JSON values such as `ON_HOLD`, a `block`
-  operation with parameters, `payment_terms_days` as `@JsonKey`) and a nested `Contact`.
+  operation with parameters, `payment_terms_days` as `@JsonKey`, PF-79: `tags` and `channels` edited
+  as chips, an `Address` in `embedded.dart`, an inline `audit` object and a list of numbers that the
+  detail screen shows and the forms keep) and a nested `Contact`.
   `test/scaffold_test.dart` checks that the files are the command's output and drives
   the generated screens at `/suppliers` and `/suppliers/1/contacts`.
+  `test/nested_fields_test.dart` (PF-79) edits the chips and checks that a saved supplier keeps its objects.
   `test/scaffold_check_test.dart` (PF-76) runs `scaffold ... --check` on them: no drift against
   the document, and a copy of it with a new property and no `DELETE` is reported.
 - `lib/mock_backend.dart`: a Dio `HttpClientAdapter` implementing the REST

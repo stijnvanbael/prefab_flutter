@@ -46,6 +46,7 @@ list or extend it in this record first.
 | **Place** | A part of the generated screens where a field or an action appears: `list` (the list screen's app bar), `item` (each item of the list), `detail` (the detail screen), `form` (the create and edit screens). | `Place`; the `on:` parameter |
 | **Action** | A hand-written function started from a generated screen. | `@EntityAction` |
 | **Field widget** | The input a form uses for a field. | `FieldWidget`, `FormOptions.widget` |
+| **Embedded class** | A value class for an object property: JSON-serializable, no `@Entity`, no id. The screens show it as one value. | `scaffold` output (PF-79) |
 | **Builder** | A hand-written widget constructor or function that replaces a generated widget. | `FormOptions.builder`, `Field.displayBuilder`, `PrefabTheme` builders |
 | **Destination** | An entry of the app shell's navigation: one top-level entity, or one hand-written screen. | `@Destination`, `PrefabDestination`, `$productDestinations` |
 | **Scaffold** | To write annotated entity classes once from an OpenAPI document. The developer owns the files afterwards and the command never overwrites them. | `dart run prefab_flutter_generator:scaffold` |

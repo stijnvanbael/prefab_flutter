@@ -25,6 +25,9 @@ List<ScaffoldFile> renderModels(ScaffoldResult result) => [
         ScaffoldFile(e.fileName, _formatted(e.fileName, _entityFile(e))),
       if (result.sharedEnums.isNotEmpty)
         ScaffoldFile('enums.dart', _formatted('enums.dart', _enumsFile(result))),
+      if (result.sharedClasses.isNotEmpty)
+        ScaffoldFile(
+            'embedded.dart', _formatted('embedded.dart', _embeddedFile(result))),
     ];
 
 String _formatted(String name, String source) => formatGenerated(source, name);
@@ -36,6 +39,35 @@ String _enumsFile(ScaffoldResult result) {
     ..writeln();
   for (final e in result.sharedEnums) {
     b.writeln(_enum(e));
+  }
+  return b.toString();
+}
+
+/// `embedded.dart`: the classes of the component object schemas.
+String _embeddedFile(ScaffoldResult result) {
+  final enums = {
+    for (final c in result.sharedClasses) ...c.sharedEnums,
+  };
+  final b = StringBuffer(_header)
+    ..writeln()
+    ..writeln("import 'package:json_annotation/json_annotation.dart';")
+    ..writeln();
+  if (enums.isNotEmpty) {
+    b
+      ..writeln("import 'enums.dart';")
+      ..writeln();
+  }
+  b
+    ..writeln("part 'embedded.g.dart';")
+    ..writeln();
+  for (final c in result.sharedClasses) {
+    for (final en in c.enums) {
+      b.writeln(_enum(en));
+    }
+    for (final inner in c.classes) {
+      b.writeln(_embeddedClass(inner));
+    }
+    b.writeln(_embeddedClass(c));
   }
   return b.toString();
 }
@@ -58,8 +90,9 @@ String _entityFile(ScaffoldEntity e) {
     ..writeln();
   final relative = [
     if (e.sharedEnums.isNotEmpty) 'enums.dart',
+    if (e.sharedClasses.isNotEmpty) 'embedded.dart',
     if (e.parent != null) e.parent!.fileName,
-  ];
+  ]..sort();
   for (final r in relative) {
     b.writeln("import '$r';");
   }
@@ -77,6 +110,9 @@ String _entityFile(ScaffoldEntity e) {
 
   for (final en in e.enums) {
     b.writeln(_enum(en));
+  }
+  for (final c in e.classes) {
+    b.writeln(_embeddedClass(c));
   }
   for (final op in e.operations) {
     final p = op.parameters;
@@ -115,6 +151,44 @@ String _entityFile(ScaffoldEntity e) {
     ..writeln('Map<String, dynamic> toJson() => _\$${e.className}ToJson(this);')
     ..writeln('}');
   return b.toString();
+}
+
+/// The class of an object property: JSON, a constructor and a `toString()`
+/// that joins the values, which is how the screens show it.
+String _embeddedClass(ScaffoldClass c) {
+  final b = StringBuffer();
+  _docComment(b, c.description, '');
+  b
+    ..writeln('@JsonSerializable()')
+    ..writeln('class ${c.name} {');
+  for (final f in c.fields) {
+    _field(b, f);
+  }
+  b.writeln();
+  b.write('const ${c.name}({');
+  b.write(c.fields
+      .map((f) => f.isRequired ? 'required this.${f.dartName}' : 'this.${f.dartName}')
+      .join(', '));
+  b
+    ..writeln('});')
+    ..writeln()
+    ..writeln('factory ${c.name}.fromJson(Map<String, dynamic> json) =>')
+    ..writeln('_\$${c.name}FromJson(json);')
+    ..writeln('Map<String, dynamic> toJson() => _\$${c.name}ToJson(this);')
+    ..writeln()
+    ..writeln('@override')
+    ..writeln('String toString() => '
+        "[${c.fields.map(_summary).join(', ')}].nonNulls.join(', ');")
+    ..writeln('}');
+  return b.toString();
+}
+
+/// The expression that puts [f] into the one-line summary of its class.
+String _summary(ScaffoldField f) {
+  final access = f.isNullable ? '?' : '';
+  if (f.enumType != null) return '${f.dartName}$access.name';
+  if (f.isList) return "${f.dartName}$access.join(', ')";
+  return f.dartName;
 }
 
 String _parametersClass(ScaffoldParameters p) {

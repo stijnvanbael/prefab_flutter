@@ -267,7 +267,8 @@ generated for every entity, with or without `@Delete`, as before the migration.
 
 Field widgets (PF-59) need no point: the form screens ask the
 `formFieldEmitters` registry, so a new `FieldWidget` is one new emitter class
-and one line in that list.
+and one line in that list. `List` fields (`tags`, `multiSelect`, PF-79) share
+`ListFieldEmitter`; their display is `ListFieldDisplay` in `fieldDisplays`.
 
 ### Testing a generator
 

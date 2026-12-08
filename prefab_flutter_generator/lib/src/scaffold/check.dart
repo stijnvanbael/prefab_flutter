@@ -229,7 +229,7 @@ bool _sameType(ScaffoldField d, String type) {
   if (d.type.replaceAll(' ', '') == t) return true;
   if (d.type == 'Object') return true;
   if (t == 'num' && (d.type == 'int' || d.type == 'double')) return true;
-  if (d.enumType != null) {
+  if (d.enumType != null || (d.classType != null && !d.isList)) {
     return !_primitives.contains(t) && !t.contains('<');
   }
   if (d.type.startsWith('List<')) {

@@ -4,6 +4,7 @@ import '../../core/field_registries.dart';
 import '../custom_field/custom_field_emitter.dart';
 import 'choice_field_emitters.dart';
 import 'form_field_emitter.dart';
+import 'list_field_emitters.dart';
 import 'picker_field_emitters.dart';
 import 'text_field_emitters.dart';
 
@@ -33,6 +34,8 @@ final formFieldEmitters = FieldEmitters<FormFieldEmitter>(const [
   DatePickerFieldEmitter(),
   NumberInputFieldEmitter(),
   DropdownFieldEmitter(),
+  TagsFieldEmitter(),
+  MultiSelectFieldEmitter(),
   TimePickerFieldEmitter(),
   DateTimePickerFieldEmitter(),
   MultilineTextFieldEmitter(),

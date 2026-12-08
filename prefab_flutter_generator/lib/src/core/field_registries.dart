@@ -1,6 +1,7 @@
 import 'package:prefab_flutter/prefab_flutter.dart';
 
 import '../features/custom_field/custom_field_display.dart';
+import '../features/field_widgets/list_field_display.dart';
 import '../manifest/field_manifest.dart';
 import 'code.dart';
 import 'extension_point.dart';
@@ -128,6 +129,7 @@ class DefaultFieldDisplay extends FieldDisplay {
 /// The field displays used by the detail and list screens.
 final fieldDisplays = FieldDisplays(const [
   CustomFieldDisplay(),
+  ListFieldDisplay(),
   DefaultFieldDisplay(),
 ]);
 

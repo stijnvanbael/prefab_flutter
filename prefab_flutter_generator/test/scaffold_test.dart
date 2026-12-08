@@ -401,17 +401,20 @@ components:
       expect(c, has('@Field()\n  final String? notes;'));
     });
 
-    test('objects and arrays are kept for JSON but not annotated', () {
+    test('free-form objects and nested arrays are kept for JSON but not annotated', () {
       final s = _scaffold(_productDocument(product: {
-        'tags': {'type': 'array', 'items': {'type': 'string'}},
-        'address': {'type': 'object', 'properties': {'city': {'type': 'string'}}},
+        'matrix': {
+          'type': 'array',
+          'items': {'type': 'array', 'items': {'type': 'string'}},
+        },
+        'extra': {'type': 'object', 'additionalProperties': true},
       }));
       final c = _file(s, 'product.dart');
-      expect(c, has('final List<String>? tags;'));
-      expect(c, has('final Map<String, dynamic>? address;'));
+      expect(c, has('final List<List<String>>? matrix;'));
+      expect(c, has('final Map<String, dynamic>? extra;'));
       expect(c, isNot(has('@Field()\n  final List')));
       expect(c, isNot(has('@Field()\n  final Map')));
-      expect(s.result.notes.join('\n'), contains('Product.tags'));
+      expect(s.result.notes.join('\n'), contains('Product.matrix'));
     });
 
     test('doc comments come from descriptions', () {

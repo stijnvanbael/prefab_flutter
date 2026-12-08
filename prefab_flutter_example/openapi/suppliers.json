@@ -406,6 +406,35 @@
               "type": "string"
             }
           },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "PHONE",
+                "PORTAL"
+              ]
+            }
+          },
+          "qualityScores": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "audit": {
+            "type": "object",
+            "properties": {
+              "auditor": {
+                "type": "string"
+              },
+              "passed": {
+                "type": "boolean"
+              }
+            }
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -495,6 +524,17 @@
           "vatNumber": {
             "type": "string",
             "pattern": "^[A-Z]{2}[0-9A-Z]{8,12}$"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "PHONE",
+                "PORTAL"
+              ]
+            }
           }
         }
       },
@@ -548,6 +588,17 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "PHONE",
+                "PORTAL"
+              ]
             }
           }
         }

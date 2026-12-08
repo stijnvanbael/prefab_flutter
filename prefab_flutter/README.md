@@ -27,7 +27,7 @@ Apply these annotations to your Dart entity classes and run `build_runner` to ge
 |---|---|
 | `Place` | `detail`, `list`, `item` (where an `@EntityAction` appears) |
 | `Validator` | `required`, `email`, `url`, `positive`, `nonNegative`, `min(n)`, `max(n)`, `minLength(n)`, `maxLength(n)`, `pattern(regex)` |
-| `FieldWidget` | `auto`, `multilineText`, `password`, `datePicker`, `timePicker`, `dateTimePicker`, `dropdown`, `toggle` |
+| `FieldWidget` | `auto`, `multilineText`, `password`, `datePicker`, `timePicker`, `dateTimePicker`, `dropdown`, `toggle`, `tags`, `multiSelect` |
 
 ## Usage
 

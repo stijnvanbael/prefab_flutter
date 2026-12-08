@@ -253,7 +253,7 @@ void main() {
     test('unsupported field type is an error naming the field', () async {
       final message = await failure(_bad(
               'Item({this.id, required this.name, required this.tags});',
-              "@Field(label: 'Tags') final List<String> tags;")
+              "@Field(label: 'Tags') final List<int> tags;")
           .replaceAll('final int id;', 'final int? id;'));
       expect(message, contains('"tags"'));
     });

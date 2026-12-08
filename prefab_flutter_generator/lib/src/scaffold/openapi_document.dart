@@ -255,6 +255,7 @@ class Schema {
   String? get pattern => node['pattern'] as String?;
   int? get minLength => (node['minLength'] as num?)?.toInt();
   int? get maxLength => (node['maxLength'] as num?)?.toInt();
+  int? get minItems => (node['minItems'] as num?)?.toInt();
   num? get minimum => node['minimum'] as num?;
   num? get maximum => node['maximum'] as num?;
 

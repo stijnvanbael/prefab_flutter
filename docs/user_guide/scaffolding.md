@@ -60,6 +60,11 @@ suffix is not removed yet (see [known limitations](known-limitations.md)).
 | `Validator.min`, `max`, `positive`, `nonNegative` | `minimum`, `maximum`; a minimum of 0 is `nonNegative`, an exclusive minimum of 0 is `positive` |
 | `Validator.minLength`, `maxLength`, `pattern`, `email`, `url` | `minLength`, `maxLength`, `pattern`, `format: email`, `format: uri` |
 | `FieldWidget.multilineText`, `password` | `maxLength` above 255 or `format: textarea`; `format: password` |
+| `@Field(on: {Place.detail, Place.form})` on a `List<String>` | An `array` of strings. The form edits it as chips (`tags`, see [Lists](field-widgets.md#lists)); `minItems` of at least 1 adds `Validator.required` |
+| `@Field(on: {Place.detail, Place.form})` on a `List<Enum>` | An `array` of an enum (inline or component): the enum is written like any other, the form shows filter chips (`multiSelect`) |
+| `@Field(on: {Place.detail})` on a class | An `object` with `properties` becomes a class without `@Entity`: `<Entity><Property>` in the entity file for an inline schema, or the schema name in `embedded.dart` for a component schema (every entity file that uses one imports it). It has `@JsonSerializable()`, `final` fields without `@Field`, a `const` constructor and a `toString()` that joins the values, which is what the detail screen shows. Nested objects, arrays and enums are mapped the same way; a schema that refers to itself is one class. A component schema that is also an entity (`Category`) gets the class name `CategoryValue` |
+| `@Field(on: {Place.detail})` on a `List<int>`, `List<Class>`, ... | An `array` of anything else is shown as chips and kept when a form saves the entity (not edited: PF-90) |
+| `readOnly: true` on those | The property is in no request body (or `readOnly: true`): it is never sent |
 | Dart `enum` | A string property with `enum`. The Dart names are camelCase, with `@JsonValue('ON_HOLD')` where they differ from the JSON value. An inline enum is declared in the entity file as `<Entity><Property>`; an enum that is a component schema goes to `enums.dart`, which every entity file re-exports (the generated `.prefab.dart` imports only the entity file) |
 | `@JsonKey(name:)` | A property name that is not a Dart identifier in camelCase (`payment_terms_days` becomes `paymentTermsDays`) |
 | `@Field(filterable: true)` | A `String`, `bool`, `DateTime` or enum property that is also a query parameter of the list operation (`status`, or `releasedOnFrom` / `releasedOnTo` for dates) |
@@ -72,12 +77,22 @@ Labels, `searchable`, the `on:` places, the item title field, `displayBuilder`
 and `builder` are not in an OpenAPI document; the defaults of `@Field()` apply.
 Add them to the scaffolded file by hand.
 
-Properties of type `object` and `array` (a nested address, a list of tags) are
-kept in the model so the JSON round-trips (`Map<String, dynamic>?`,
-`List<String>?`), but they have **no `@Field`**: the generated screens do not
-show or edit them. Write a class and a widget for them as in
-[Field widgets](field-widgets.md#custom-widgets-for-one-field), or see
-[known limitations](known-limitations.md).
+An `object` without `properties` (free-form), an array without `items`
+and an array of arrays are kept in the model so the JSON round-trips
+(`Map<String, dynamic>?`, `List<Object>?`, `List<List<String>>?`), but they have
+**no `@Field`**: the generated screens do not show or edit them. Write a widget
+for them as in [Field widgets](field-widgets.md#custom-widgets-for-one-field).
+
+An embedded object, a list of objects and a list of numbers get `@Field(on:
+{Place.detail})`: the detail screen shows them, the forms do not edit them (the
+edit screen keeps what the server sent; planned in PF-90). A note names each
+one.
+
+**References.** A Prefab `Reference<T>` is a plain `string` in the document;
+the target is not in it. A string property that is named after an entity of
+the document (`category`, `categoryId`) stays a normal `String` field and
+`scaffold` adds a note that it looks like a reference. A picker for it is
+planned in PF-91.
 
 A path the command cannot map to an entity (a path with parameters but no
 parent collection, two paths that produce the same class name, a collection
@@ -126,7 +141,8 @@ need `build_runner`.
 
 `prefab_flutter_example/openapi/suppliers.json` is a small document in the style
 SpringDoc writes. `prefab_flutter_example/lib/suppliers/` holds what the
-command wrote from it, unchanged:
+command wrote from it, unchanged (an `Address` object in `embedded.dart`, a
+`tags` array, a `channels` array of an enum, an inline `audit` object):
 
 ```bash
 cd prefab_flutter_example
