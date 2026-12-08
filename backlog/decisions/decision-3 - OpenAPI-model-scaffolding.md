@@ -69,7 +69,8 @@ of `@Field()`.
 ## Consequences
 
 - Follow-up: PF-78 (verify against a real document), PF-75 (scaffolding
-  command), PF-76 (drift check), PF-77 (Prefab-side metadata).
+  command), PF-76 (drift check), PF-77 (Prefab-side metadata, proposed in
+  decision-4).
 - PF-75 implements option A as `dart run prefab_flutter_generator:scaffold`
   (user guide: "Scaffolding models from an OpenAPI document"). It derives
   what the table lists; the table is still unverified against a real document
