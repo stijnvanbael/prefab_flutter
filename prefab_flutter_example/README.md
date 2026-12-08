@@ -2,7 +2,7 @@
 
 See the [root README](../README.md) and the [user guide](../docs/user_guide.md).
 
-A runnable example for [prefab_flutter](../README.md). It has annotated
+A runnable example for [prefab_flutter](../README.md). Try it without installing Flutter: <https://stijnvanbael.github.io/prefab_flutter/> (mock data in memory; reloading resets it). It has annotated
 entities and an in-memory mock backend, so no server is needed.
 
 - `lib/product.dart`: a top-level `Product` entity (`@Entity`, `@Create`, `@Update`, `@Delete`, `@Field`) showing
@@ -105,3 +105,5 @@ dart run build_runner build --delete-conflicting-outputs
 flutter analyze --fatal-infos
 flutter test
 ```
+
+- `lib/main.dart` also has a `LandingScreen` at `/`, the first screen of the live demo: it says the data is a mock and resets on reload (`test/landing_test.dart`).

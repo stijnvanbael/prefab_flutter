@@ -354,6 +354,14 @@ To run a single generator test file: `dart test test/routes_generator_test.dart`
 The CI workflow (`.github/workflows/ci.yml`) runs the same commands. Generated
 `*.prefab.dart` files in the example are not committed; do not add them.
 
+## Live demo (GitHub Pages)
+
+`.github/workflows/demo.yml` builds the example for the web and deploys it to
+`https://stijnvanbael.github.io/prefab_flutter/` on every push to `main` (and on
+manual dispatch). CI builds the same web bundle on pull requests without
+deploying. The repository owner has to set **Settings → Pages → Source** to
+"GitHub Actions" once; the first deploy fails until then.
+
 ## Publishing checklist
 
 The packages are not on pub.dev yet. Publish in dependency order:
